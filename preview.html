@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="สต็อกบาร์">
 <meta name="robots" content="noindex">
-<title>ตัวอย่างสไตล์ Apple</title>
+<title>ตัวอย่างนับต่อเนื่อง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
 :root{
   --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#EEF1F5; --line:#DCE1E8;
@@ -253,65 +255,22 @@ main>.btn.block{margin-bottom:12px}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
 
 
-/* ===== สไตล์ Apple (iOS) ===== */
-:root{--bg:#F2F2F7;--surface:#FFFFFF;--surface-2:#EBEBF0;--line:#D8D8DD;--ink:#000;--muted:#636366;--accent:#0066D6;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Thonburi",sans-serif;
-  --beer:#0057B8;--liquor:#9B1B45;--top:rgba(249,249,249,.86);--top-ink:#000}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--line:#38383A;--ink:#fff;--muted:#AEAEB2;--accent:#409CFF;--top:rgba(22,22,23,.86);--top-ink:#fff;--beer:#2F7FE0;--liquor:#C23A66}}
-body{-webkit-font-smoothing:antialiased}
-.top{-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
-.tbtn{background:none;color:var(--accent);font-size:17px;padding:8px 4px}
-.sync{color:var(--muted)}
-.btn{border:0;border-radius:14px;color:var(--accent);min-height:44px}
-.btn.primary{background:var(--accent);color:#fff}
-.inp,.irow input,.posrow input{border:0;background:var(--surface-2);border-radius:10px}
-.inp{background:var(--surface);min-height:46px}
-.panel .inp,.card .note,.srow .note{background:var(--surface-2)}
-.seg{border-radius:10px;padding:2px;gap:2px}.seg button{border-radius:8px;font-weight:600;color:var(--ink)}
-.card,.srow{border:0;border-radius:16px}
-.card.todo{border-left:0}
-.card.done{border:0;box-shadow:inset 6px 0 0 var(--good)}
-.card.neg{box-shadow:inset 6px 0 0 var(--bad)}
-.card.act{box-shadow:0 0 0 3px var(--accent)}
-.srow.ok{border:0;box-shadow:inset 6px 0 0 var(--good)}.srow.bad{border:0;box-shadow:inset 6px 0 0 var(--bad)}.srow.over{border:0;box-shadow:inset 6px 0 0 var(--warn)}
-.panel,.kpi,.irow,.dnav .dlabel,.dnav button{border:0}
-.dnav button{color:var(--accent);font-size:24px}
-.cat{border:0!important;border-radius:12px}
-.cat[data-c="beer"]{box-shadow:inset 0 5px 0 var(--beer)}.cat[data-c="liquor"]{box-shadow:inset 0 5px 0 var(--liquor)}
-.cat[aria-pressed="true"]{box-shadow:none!important}
-.chips button,.names button{border:0;background:var(--surface)}
-.chips button[aria-pressed="true"],.names button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.pad button{border:0;border-radius:50px;font-weight:500;font-size:28px;height:64px}
-.dots i{border-color:var(--ink);border-width:1.500px}
-.acts button,.ac button{border:0;background:var(--surface-2);color:var(--accent);border-radius:12px;min-height:44px}
-.more{color:var(--accent)}
-.box{display:block;min-width:0;cursor:text}
-.box .lab{display:flex}
-.big{display:block;width:100%;border:3px solid transparent;border-radius:12px;background:var(--surface);color:var(--ink);text-align:center;font:700 38px/1.2 var(--font);padding:6px 0;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
-.big:focus,.mini input:focus,.posrow input:focus{outline:none;border:3px solid var(--accent)}
-.big::placeholder{color:var(--muted);opacity:.5}
+/* ===== นับต่อเนื่อง (ใช้หน้าตาเดิมของแอพ) ===== */
+.card.act{box-shadow:0 0 0 3px var(--ink)}
 .navrow{display:flex;gap:8px;margin-top:10px}
-.navrow .btn{background:var(--surface-2)}.navrow .btn.primary{background:var(--accent);flex:1;font-size:19px;min-height:52px}
+.navrow .btn.primary{flex:1;font-size:19px;padding:14px}
 .cmsg{color:var(--bad);font-weight:700;font-size:15px;text-align:center;margin-top:8px}.cmsg:empty{display:none}
-.submitbar{background:var(--top);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
-/* แถบเมนูเจ้าของอยู่ล่างจอ */
-body.owner .tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;gap:0;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);background:var(--top);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);overflow:visible}
-body.owner .tabs button{flex:1;border:0;background:none;border-radius:0;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);min-width:0}
-body.owner .tabs button[aria-pressed="true"]{background:none;color:var(--accent)}
-body.owner main{padding-bottom:180px}
-body.owner .submitbar{bottom:calc(env(safe-area-inset-bottom) + 58px);padding-bottom:10px}
-/* แถบปุ่มเหนือแป้นพิมพ์ */
-.kbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface-2);border-top:.5px solid var(--line)}
+.kbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-top:2px solid var(--ink)}
 .kbar .what{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.25}
-.kbar .what b{display:block;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kbar button{border:0;border-radius:11px;min-height:44px;padding:0 14px;font-weight:600;font-size:16px;background:var(--surface);color:var(--accent)}
-.kbar button.go{background:var(--accent);color:#fff;font-size:18px;padding:0 20px}
-body.typing .submitbar,body.typing.owner .tabs{display:none}
+.kbar .what b{display:block;font-size:17px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbar button{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 12px;font-weight:600;font-size:15px;background:var(--surface)}
+.kbar button.go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-size:18px;padding:0 20px}
+body.typing .submitbar{display:none}
 body.typing main{padding-bottom:60vh}
 </style>
 </head>
 <body>
-<div class="demo" id="demo" hidden>หน้าตัวอย่างสไตล์ Apple · ข้อมูลสมมุติ ไม่บันทึกลงระบบจริง</div>
+<div class="demo" id="demo" hidden>หน้าตัวอย่างนับต่อเนื่อง · ข้อมูลสมมุติ ไม่บันทึกลงระบบจริง</div>
 <header class="top">
   <div class="brand" id="brand">เช็คสต็อกบาร์<small id="who"></small></div>
   <div class="sync" id="sync" hidden><span class="dot"></span><span>บันทึกแล้ว</span></div>
@@ -503,9 +462,6 @@ function makeSupa(){
 
 const API=DEMO?makeDemo():makeSupa();
 
-const svg=p=>'<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>";
-const ICON={sum:svg('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'),count:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5-6"/>'),month:svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),items:svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),staff:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')};
-
 /* ===== สถานะแอพ ===== */
 const S={sess:null,day:bizDay(),today:bizDay(),items:[],counts:{},info:null,prev:null,cat:"beer",q:"",tab:"sum",filter:"all",
   open:{},noteOpen:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
@@ -531,7 +487,7 @@ async function boot(){
   startApp();
 }
 async function showLogin(){
-  document.body.classList.remove("owner");S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";
+  S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";
   const L=S.login;
   if(L.tab==="staff"&&L.names==null){L.names=[];API.names().then(n=>{L.names=n;if(!S.sess)showLogin()}).catch(e=>{L.msg=msg(e);if(!S.sess)showLogin()})}
   const st=L.tab==="staff";
@@ -580,14 +536,13 @@ async function load(keepScroll){
 function render(){
   if(!S.sess)return;
   const own=S.sess.role==="owner";let h="";
-  if(own)h+='<div class="tabs">'+[["sum","สรุป"],["count","นับสต็อก"],["month","รายเดือน"],["items","สินค้า"],["staff","พนักงาน"]].map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+ICON[k]+"<span>"+l+"</span></button>").join("")+"</div>";
+  if(own)h+='<div class="tabs">'+[["sum","สรุป & POS"],["count","นับสต็อก"],["month","รายเดือน"],["items","รายการสินค้า"],["staff","พนักงาน"]].map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+"</button>").join("")+"</div>";
   if(S.err)h+='<div class="banner bad">'+esc(S.err)+"</div>";
   if(S.tab==="items")h+=vItems();
   else if(S.tab==="staff")h+=vStaff();
   else if(S.tab==="month")h+=vMonth();
   else{h+=vDay();if(S.loading)h+='<div class="empty">กำลังโหลด…</div>';else h+=S.tab==="sum"?vSum():vCount()}
   $("#view").innerHTML=h;
-  document.body.classList.toggle("owner",own);
   $("#sbar").innerHTML=(S.tab==="count"&&!S.loading&&S.items.length)?vSubmit():"";
   if(S.tab==="staff"&&S.staffList==null)loadStaff();
 }
@@ -649,7 +604,7 @@ function card(it){
   if(!S.rc[it.id]){const r=c.recv;S.rc[it.id]=per?{c:r!=null?Math.floor(r/per):null,b:r!=null?r%per:null}:{c:null,b:r}}
   const rc=S.rc[it.id];const open=S.open[it.id]||c.recv||c.shop_use;
   const v=x=>x==null?"":x;
-  const box=(f,val,lab,cls,uu)=>'<label class="box '+cls+'"><span class="lab"><span>'+lab+'</span><span class="uu">'+uu+'</span></span><input class="big" data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'" aria-label="'+lab+" ("+uu+')"></label>';
+  const box=(f,val,lab,cls,uu)=>'<div class="box '+cls+'"><div class="lab"><span>'+lab+'</span><span class="uu">'+uu+'</span></div><div class="step"><button data-step="'+f+'" data-d="-1" aria-label="ลด '+lab+'">−</button><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'" aria-label="'+lab+" ("+uu+')"><button data-step="'+f+'" data-d="1" aria-label="เพิ่ม '+lab+'">+</button></div></div>';
   const mini=(f,val,lab,cls)=>'<div class="mini '+cls+'"><label>'+lab+'</label><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'"></div>';
   return '<article class="card '+(k.counted?"done":"todo")+(negUsed(it)?" neg":"")+'" data-id="'+it.id+'">'+
     '<div class="ch"><div class="nm">'+esc(it.name)+'</div><span class="badge" data-badge>'+(k.counted?"✓ นับแล้ว":"ยังไม่นับ")+"</span></div>"+
@@ -1004,7 +959,7 @@ function nextFrom(id,field){
 /* แถบปุ่มลอยเหนือแป้นพิมพ์ (แป้นตัวเลข iPhone ไม่มีปุ่มถัดไป) */
 const kbar=document.createElement("div");kbar.className="kbar";kbar.hidden=true;document.body.appendChild(kbar);
 let kin=null,khide=null;
-const isKb=el=>el&&el.matches&&el.matches('.big,.mini input,[data-pos]');
+const isKb=el=>el&&el.matches&&el.matches('.step input,.mini input,[data-pos]');
 function placeBar(){const vv=window.visualViewport;kbar.style.bottom=(vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0)+"px"}
 function drawBar(){
   const card=kin.closest("[data-id]"),it=S.items.find(i=>i.id===card.dataset.id),f=kin.dataset.f,pos=kin.hasAttribute("data-pos");
@@ -1030,7 +985,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-next],[dat
   if(t.dataset.skip)return goAfter(t.dataset.skip);
   const id=t.dataset.next,c=S.counts[id]||{};nextFrom(id,c.wh==null?"wh":"front")});
 document.addEventListener("keydown",e=>{                         // Mac / คีย์บอร์ดจริง: Enter = ถัดไป
-  if(e.key==="Enter"&&e.target.matches(".big")){e.preventDefault();e.stopImmediatePropagation();nextFrom(e.target.closest("[data-id]").dataset.id,e.target.dataset.f)}},true);
+  if(e.key==="Enter"&&e.target.matches(".step input")){e.preventDefault();e.stopImmediatePropagation();nextFrom(e.target.closest("[data-id]").dataset.id,e.target.dataset.f)}},true);
 
 boot();
 })();
