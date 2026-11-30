@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16202E">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="สต็อกบาร์">
 <meta name="robots" content="noindex">
 <title>เช็คสต็อกบาร์</title>
@@ -256,6 +255,20 @@ main>.btn.block{margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px);text-align:center}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
 
+
+/* ===== นับต่อเนื่อง (ใช้หน้าตาเดิมของแอพ) ===== */
+.card.act{box-shadow:0 0 0 3px var(--ink)}
+.srow{scroll-margin-top:76px}
+.navrow{display:flex;gap:8px;margin-top:10px}
+.navrow .btn.primary{flex:1;font-size:19px;padding:14px}
+.cmsg{color:var(--bad);font-weight:700;font-size:15px;text-align:center;margin-top:8px}.cmsg:empty{display:none}
+.kbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-top:2px solid var(--ink)}
+.kbar .what{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.25}
+.kbar .what b{display:block;font-size:17px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbar button{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 12px;font-weight:600;font-size:15px;background:var(--surface)}
+.kbar button.go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-size:18px;padding:0 20px}
+body.typing .submitbar{display:none}
+body.typing main{padding-bottom:60vh}
 </style>
 </head>
 <body>
@@ -593,8 +606,8 @@ function card(it){
   if(!S.rc[it.id]){const r=c.recv;S.rc[it.id]=per?{c:r!=null?Math.floor(r/per):null,b:r!=null?r%per:null}:{c:null,b:r}}
   const rc=S.rc[it.id];const open=S.open[it.id]||c.recv||c.shop_use;
   const v=x=>x==null?"":x;
-  const box=(f,val,lab,cls,uu)=>'<div class="box '+cls+'"><div class="lab"><span>'+lab+'</span><span class="uu">'+uu+'</span></div><div class="step"><button data-step="'+f+'" data-d="-1" aria-label="ลด '+lab+'">−</button><input data-f="'+f+'" inputmode="decimal" placeholder="–" value="'+v(val)+'" aria-label="'+lab+" ("+uu+')"><button data-step="'+f+'" data-d="1" aria-label="เพิ่ม '+lab+'">+</button></div></div>';
-  const mini=(f,val,lab,cls)=>'<div class="mini '+cls+'"><label>'+lab+'</label><input data-f="'+f+'" inputmode="numeric" placeholder="–" value="'+v(val)+'"></div>';
+  const box=(f,val,lab,cls,uu)=>'<div class="box '+cls+'"><div class="lab"><span>'+lab+'</span><span class="uu">'+uu+'</span></div><div class="step"><button data-step="'+f+'" data-d="-1" aria-label="ลด '+lab+'">−</button><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'" aria-label="'+lab+" ("+uu+')"><button data-step="'+f+'" data-d="1" aria-label="เพิ่ม '+lab+'">+</button></div></div>';
+  const mini=(f,val,lab,cls)=>'<div class="mini '+cls+'"><label>'+lab+'</label><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'"></div>';
   return '<article class="card '+(k.counted?"done":"todo")+(negUsed(it)?" neg":"")+'" data-id="'+it.id+'">'+
     '<div class="ch"><div class="nm">'+esc(it.name)+'</div><span class="badge" data-badge>'+(k.counted?"✓ นับแล้ว":"ยังไม่นับ")+"</span></div>"+
     '<div class="pack">'+(per?'1 <span class="u-c">'+P+'</span> = '+per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
@@ -603,6 +616,7 @@ function card(it){
     '<div class="acts"><button data-zero="'+it.id+'">หมด (0)</button>'+(open?"":'<button data-more="'+it.id+'">+ รับเข้า / ร้านใช้</button>')+(c.note||S.noteOpen[it.id]?"":'<button data-noteopen="'+it.id+'">+ หมายเหตุ</button>')+"</div>"+
     (open?'<div class="extra">'+(per?mini("rc",rc.c,"รับเข้า<br>("+P+")","crate"):"<span></span>")+mini("rb",rc.b,"รับเข้า<br>("+U+")","bottle")+mini("shop_use",c.shop_use,"ร้านใช้<br>("+U+")","bottle")+"</div>":"")+
     (c.note||S.noteOpen[it.id]?noteInput(it,c):"")+
+    '<div class="cmsg" data-cmsg></div><div class="navrow"><button class="btn" data-skip="'+it.id+'">ข้ามก่อน</button><button class="btn primary" data-next="'+it.id+'">ถัดไป ↓</button></div>'+
     "</article>";
 }
 function vSubmit(){
@@ -636,7 +650,7 @@ function vSum(){
   const inf=S.info;
   h+=inf&&inf.done_at?'<div class="banner good">ส่งยอดนับแล้วโดย '+esc(inf.checker)+" เวลา "+fmtTime(inf.done_at)+"</div>":'<div class="banner warn">ยังไม่มีใครกดส่งยอดนับของวันนี้</div>';
   h+=editsBox(S.edits,false);
-  h+=S.prev?'<div class="muted" style="font-size:13px;margin:-4px 0 10px">ยอดยกมาจากการนับวันที่ '+fmtDay(S.prev.day,{year:"2-digit"})+"</div>":'<div class="banner warn">ยังไม่มียอดสต็อกจากวันก่อน จึงยังคำนวณ +/- ไม่ได้ (วันแรก)</div>';
+  h+=S.prev?'<div class="muted" style="font-size:13px;margin:-4px 0 10px">สต็อกยกมาจากการนับวันที่ '+fmtDay(S.prev.day,{year:"2-digit"})+"</div>":'<div class="banner warn">ยังไม่มียอดสต็อกจากวันก่อน จึงยังคำนวณ +/- ไม่ได้ (วันแรก)</div>';
   h+='<div class="kpis"><div class="kpi"><b class="num">'+counted+"/"+rows.length+'</b><span>นับแล้ว</span></div><div class="kpi'+(bad?" bad":"")+'"><b class="num">'+bad+'</b><span>ไม่ตรง</span></div><div class="kpi good"><b class="num">'+ok+'</b><span>ตรง</span></div><div class="kpi"><b class="num">'+noPos+"</b><span>รอใส่ POS</span></div></div>";
   h+='<div class="chips">'+[["all","ทั้งหมด"],["bad","ไม่ตรง"],["nopos","รอ POS"],["notcounted","ยังไม่นับ"]].map(([k,l])=>'<button data-filter="'+k+'" aria-pressed="'+(S.filter===k)+'">'+l+"</button>").join("")+
     '<button data-act="xlsx-day" style="margin-left:auto">ดาวน์โหลด Excel</button>'+"</div>";
@@ -653,7 +667,7 @@ function sRow(r){
   return'<div class="srow'+cls+'" data-id="'+it.id+'"><div class="h"><div class="nm" style="flex:1">'+esc(it.name)+(S.edits.some(e=>e.item_id===it.id)?' <span class="edtag">มีการแก้</span>':"")+'</div><span data-res>'+resChip(r)+"</span></div>"+
     '<div class="pack">'+(it.per?'1 <span class="u-c">'+P+'</span> = '+it.per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
     calcB(it)+
-    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">ร้านใช้ <b>'+show(c.shop_use||0)+"</b> "+U+"<br>ควรขายได้ <b>"+show(k.used)+"</b> "+U+"</span></div>"+noteInput(it,c)+"</div>";
+    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">ร้านใช้ <b>'+show(c.shop_use||0)+"</b> "+U+"<br>ควรขายได้ <b>"+show(k.used)+"</b> "+U+"</span></div>"+noteInput(it,c)+"</div>";
 }
 
 /* ประวัติการแก้ */
@@ -771,7 +785,7 @@ function vItems(){
   let h='<div class="muted" style="font-size:13px;margin-bottom:8px">แก้ชื่อ / จำนวนต่อลัง / หน่วย แล้วกดที่อื่นเพื่อบันทึก · ปิด (●) = ซ่อนจากหน้านับ แต่ประวัติยังอยู่</div>';
   CATS.forEach(cat=>{const l=S.items.filter(i=>i.cat===cat.id).sort((a,b)=>a.sort-b.sort);
     h+='<div class="sechead '+cat.id+'">'+cat.name+'</div><div class="ihead"><span>ชื่อ</span><span>ต่อลัง</span><span>หน่วย</span><span></span></div>';
-    h+=l.map((it,i)=>'<div class="irow'+(it.active===false?" off":"")+'" data-id="'+it.id+'"><input data-if="name" value="'+esc(it.name)+'"><input data-if="per" inputmode="numeric" placeholder="–" value="'+(it.per==null?"":it.per)+'"><input data-if="unit" value="'+esc(it.unit)+'">'+
+    h+=l.map((it,i)=>'<div class="irow'+(it.active===false?" off":"")+'" data-id="'+it.id+'"><input data-if="name" value="'+esc(it.name)+'"><input data-if="per" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+(it.per==null?"":it.per)+'"><input data-if="unit" value="'+esc(it.unit)+'">'+
       '<div class="ac"><button data-mv="-1"'+(i?"":" disabled")+' aria-label="เลื่อนขึ้น">▲</button><button data-mv="1"'+(i<l.length-1?"":" disabled")+' aria-label="เลื่อนลง">▼</button><button data-tog title="เปิด/ปิด" aria-label="เปิดหรือปิดสินค้า">'+(it.active===false?"○":"●")+"</button></div></div>").join("");
     h+='<button class="btn sm" data-add="'+cat.id+'" style="margin:4px 0 6px">+ เพิ่มสินค้า</button>'});
   return h;
@@ -779,12 +793,12 @@ function vItems(){
 /* พนักงาน */
 async function loadStaff(){try{S.staffList=await API.staffList()}catch(e){S.staffList=[];toast(msg(e))}if(S.tab==="staff")render()}
 function vStaff(){
-  let h='<div class="panel"><h3>เพิ่มพนักงานบาร์</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><input class="inp" id="ns-name" placeholder="ชื่อ เช่น น้องเอ"><input class="inp" id="ns-pin" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก"></div><button class="btn primary block" id="ns-add" style="margin-top:8px">เพิ่ม</button><div class="muted" style="font-size:12px;margin-top:6px">ลูกน้องเลือกชื่อแล้วกด PIN เพื่อเข้าใช้ · คนละกลุ่มกับพนักงานแอพซัพพลาย</div></div>';
+  let h='<div class="panel"><h3>เพิ่มพนักงานบาร์</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><input class="inp" id="ns-name" placeholder="ชื่อ เช่น น้องเอ"><input class="inp" id="ns-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN 4 หลัก"></div><button class="btn primary block" id="ns-add" style="margin-top:8px">เพิ่ม</button><div class="muted" style="font-size:12px;margin-top:6px">ลูกน้องเลือกชื่อแล้วกด PIN เพื่อเข้าใช้ · คนละกลุ่มกับพนักงานแอพซัพพลาย</div></div>';
   h+='<div class="panel"><h3>รายชื่อ</h3>';
   if(S.staffList==null)h+='<div class="muted">กำลังโหลด…</div>';
   else if(!S.staffList.length)h+='<div class="muted">ยังไม่มีพนักงาน</div>';
   else h+=S.staffList.map(s=>'<div class="strow" data-sid="'+s.id+'"><div class="nm" style="flex:1'+(s.active?"":";opacity:.5")+'">'+esc(s.name)+(s.active?"":" (ปิดแล้ว)")+'</div><button class="btn sm" data-pin>ตั้ง PIN ใหม่</button><button class="btn sm" data-sact>'+(s.active?"ปิด":"เปิด")+"</button></div>"+
-    (S.pinFor===s.id?'<div class="strow" data-sid="'+s.id+'" style="border-top:0;padding-top:0"><input class="inp" id="pin-new" inputmode="numeric" maxlength="4" placeholder="PIN ใหม่ 4 หลัก" style="flex:1"><button class="btn sm primary" data-pinsave>บันทึก</button><button class="btn sm" data-pincancel>ยกเลิก</button></div>':"")).join("");
+    (S.pinFor===s.id?'<div class="strow" data-sid="'+s.id+'" style="border-top:0;padding-top:0"><input class="inp" id="pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN ใหม่ 4 หลัก" style="flex:1"><button class="btn sm primary" data-pinsave>บันทึก</button><button class="btn sm" data-pincancel>ยกเลิก</button></div>':"")).join("");
   h+="</div>";
   if(S.sess.main)h+='<div class="panel"><h3>ผู้ดูแลสต็อกอีกคน</h3><div class="muted" style="font-size:14px;margin-bottom:8px">ให้คนนั้นกด “เจ้าของร้าน” → “ลงทะเบียนผู้ดูแลสต็อก” แล้วใส่รหัสนี้ · ทำได้ทุกอย่างในแอพสต็อก แต่เข้าแอพรายจ่ายไม่ได้</div>'+
     (S.code?'<div class="code num">'+esc(S.code)+'</div><button class="btn sm" data-code="new">สร้างรหัสใหม่ (รหัสเดิมจะใช้ไม่ได้)</button>':'<button class="btn" data-code="show">ดูรหัสผู้ดูแลสต็อก</button>')+"</div>";
@@ -912,6 +926,69 @@ async function refresh(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flush();else refresh()});
 window.addEventListener("online",refresh);
 setInterval(()=>{if(!document.hidden&&(failed.size||S.tab==="sum"||bizDay()!==S.today))refresh()},45000);
+
+/* ===== นับต่อเนื่อง: โกดัง → หน้าร้าน → สินค้าตัวต่อไป ===== */
+const TH={"ๅ":"1","/":"2","-":"3","ภ":"4","ถ":"5","ุ":"6","ึ":"7","ค":"8","ต":"9","จ":"0"},TN="๐๑๒๓๔๕๖๗๘๙";
+const NUMSEL='input[inputmode="numeric"]';
+document.addEventListener("beforeinput",e=>{if(e.data&&/[.,]/.test(e.data)&&e.target.matches(NUMSEL)){e.preventDefault();toast("ใส่เป็นจำนวนเต็ม เศษลังให้นับเป็นขวดรวมในช่องหน้าร้าน")}},true);
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches(NUMSEL))return;   // พิมพ์ด้วยแป้นภาษาไทยก็ได้ตัวเลข
+  const v=[...t.value.split(/[.,]/)[0]].map(ch=>TH[ch]||(TN.includes(ch)?String(TN.indexOf(ch)):ch)).join("").replace(/\D/g,"").slice(0,t.maxLength>0?t.maxLength:4);if(v!==t.value)t.value=v},true);
+
+const cardEl=id=>document.querySelector('.card[data-id="'+id+'"]');
+const inp=(id,f)=>{const c=cardEl(id);return c&&c.querySelector('input[data-f="'+f+'"]')};
+function toCard(id,f){                       // ต้องเรียกในจังหวะที่แตะปุ่ม iPhone จึงจะคงแป้นพิมพ์ไว้
+  const el=inp(id,f||"wh"),c=cardEl(id);if(!el)return;
+  document.querySelectorAll(".card.act").forEach(x=>x.classList.remove("act"));c.classList.add("act");
+  el.focus({preventScroll:true});try{el.select()}catch(e){}
+  const y=c.getBoundingClientRect().top+window.scrollY-(($(".cats")||{}).offsetHeight||0)-(($(".top")||{}).offsetHeight||0)-6;
+  window.scrollTo({top:y,behavior:"smooth"});
+}
+/* สินค้าตัวต่อไปที่ยังไม่นับ: ในหมวดเดิมก่อน แล้วไปอีกหมวด แล้ววนกลับมาตัวที่ข้ามไว้ */
+function goAfter(id){
+  const act=CATS.flatMap(c=>catItems(c.id)),at=act.findIndex(i=>i.id===id);
+  const next=act.slice(at+1).concat(act.slice(0,at)).find(i=>!isDone(i));
+  if(!next){document.activeElement&&document.activeElement.blur();toast("นับครบแล้ว กด “ส่งยอด” ได้เลย");return}
+  if(next.cat!==S.cat||S.q){if(next.cat!==S.cat)toast("ต่อหมวด "+CATS.find(c=>c.id===next.cat).name);S.cat=next.cat;S.q="";render()}
+  toCard(next.id,"wh");
+}
+function nextFrom(id,field){
+  const c=S.counts[id]||{},msgEl=cardEl(id).querySelector("[data-cmsg]");msgEl.textContent="";
+  const need=f=>{msgEl.textContent="ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0";toast("ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0");toCard(id,f)};
+  if(field==="wh"){if(c.wh==null)return need("wh");return toCard(id,"front")}
+  if(c.wh==null)return need("wh");
+  if(c.front==null)return need("front");
+  goAfter(id);
+}
+/* แถบปุ่มลอยเหนือแป้นพิมพ์ (แป้นตัวเลข iPhone ไม่มีปุ่มถัดไป) */
+const kbar=document.createElement("div");kbar.className="kbar";kbar.hidden=true;document.body.appendChild(kbar);
+let kin=null,khide=null;
+const isKb=el=>el&&el.matches&&el.matches('.step input,.mini input,[data-pos]');
+function placeBar(){const vv=window.visualViewport;kbar.style.bottom=(vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0)+"px"}
+function drawBar(){
+  const card=kin.closest("[data-id]"),it=S.items.find(i=>i.id===card.dataset.id),f=kin.dataset.f,pos=kin.hasAttribute("data-pos");
+  const lab=pos?"POS":f==="wh"?"โกดัง ("+(it.per?it.pack:it.unit)+")":f==="front"?"หน้าร้าน ("+it.unit+")":f==="rc"?"รับเข้า ("+it.pack+")":f==="rb"?"รับเข้า ("+it.unit+")":"ร้านใช้ ("+it.unit+")";
+  const main=f==="wh"||f==="front";
+  kbar.innerHTML='<div class="what"><b>'+esc(it.name)+"</b>"+esc(lab)+"</div>"+(main?'<button data-kb="skip">ข้าม</button>':"")+'<button data-kb="done">ปิดแป้น</button>'+(main||pos?'<button class="go" data-kb="next">ถัดไป</button>':'<button class="go" data-kb="back">ตกลง</button>');
+}
+document.addEventListener("focusin",e=>{if(!isKb(e.target))return;clearTimeout(khide);kin=e.target;kbar.hidden=false;document.body.classList.add("typing");drawBar();placeBar();
+  const c=kin.closest(".card");if(c){document.querySelectorAll(".card.act").forEach(x=>x.classList.remove("act"));c.classList.add("act")}});
+document.addEventListener("focusout",()=>{clearTimeout(khide);khide=setTimeout(()=>{if(!isKb(document.activeElement)){kbar.hidden=true;document.body.classList.remove("typing")}},120)});
+if(window.visualViewport){visualViewport.addEventListener("resize",placeBar);visualViewport.addEventListener("scroll",placeBar)}
+kbar.addEventListener("mousedown",e=>e.preventDefault());       // แตะแถบแล้วแป้นพิมพ์ไม่หุบ
+kbar.addEventListener("click",e=>{
+  const b=e.target.closest("[data-kb]");if(!b||!kin)return;e.stopPropagation();
+  const a=b.dataset.kb,card=kin.closest("[data-id]"),id=card.dataset.id,f=kin.dataset.f;
+  if(a==="done")return kin.blur();
+  if(a==="back")return toCard(id,"wh");
+  if(a==="skip")return goAfter(id);
+  if(kin.hasAttribute("data-pos")){const all=[...document.querySelectorAll("[data-pos]")],n=all[all.indexOf(kin)+1];if(!n)return kin.blur();n.focus({preventScroll:true});n.select();n.closest(".srow").scrollIntoView({block:"start",behavior:"smooth"});return}
+  nextFrom(id,f);
+});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-next],[data-skip]");if(!t)return;
+  if(t.dataset.skip)return goAfter(t.dataset.skip);
+  const id=t.dataset.next,c=S.counts[id]||{};nextFrom(id,c.wh==null?"wh":"front")});
+document.addEventListener("keydown",e=>{                         // Mac / คีย์บอร์ดจริง: Enter = ถัดไป
+  if(e.key==="Enter"&&e.target.matches(".step input")){e.preventDefault();e.stopImmediatePropagation();nextFrom(e.target.closest("[data-id]").dataset.id,e.target.dataset.f)}},true);
 
 boot();
 })();
