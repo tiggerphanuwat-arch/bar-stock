@@ -1,6 +1,6 @@
 -- =====================================================================
 --  แอพเช็คสต็อกบาร์น้ำ  —  ตั้งค่าฐานข้อมูล (Supabase โปรเจ็ค sahai-daily-pay)
---  สร้างเฉพาะตารางใหม่ชื่อขึ้นต้นด้วย bar_  ไม่แก้ตาราง/ฟังก์ชันเดิมของแอพซัพพลาย
+--  สร้างตารางใหม่ชื่อขึ้นต้นด้วย bar_  ของแอพรายจ่ายแก้แค่ 2 จุดท้ายไฟล์ (ตัวรับสมัคร + กฎบล็อกผู้ดูแลสต็อก)
 --  ใช้ของเดิมแค่ฟังก์ชัน is_owner() (อ่านอย่างเดียว) เพื่อให้เจ้าของล็อกอินด้วยอีเมลเดิมได้
 --  รันซ้ำได้ (ปลอดภัย)
 -- =====================================================================
@@ -66,6 +66,45 @@ create table if not exists public.bar_edits (           -- ประวัติ
 );
 create index if not exists bar_edits_day on public.bar_edits (day);
 
+-- ---------- ผู้ดูแลสต็อก (สิทธิ์เจ้าของเฉพาะแอพสต็อก ไม่มีสิทธิ์ในแอพรายจ่าย) ----------
+create table if not exists public.bar_owners (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  name       text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.bar_secrets (key text primary key, value text not null);
+insert into public.bar_secrets (key, value)
+values ('owner_code', upper(encode(extensions.gen_random_bytes(6), 'hex')))
+on conflict (key) do nothing;
+alter table public.bar_owners  enable row level security;
+alter table public.bar_secrets enable row level security;
+revoke all on public.bar_owners, public.bar_secrets from anon, authenticated;   -- อ่านผ่านฟังก์ชันเท่านั้น
+
+create or replace function public.bar_is_owner() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_owner() or exists(select 1 from public.bar_owners where user_id = auth.uid())
+$$;
+create or replace function public.bar_only() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.bar_owners where user_id = auth.uid()) and not public.is_owner()
+$$;
+create or replace function public.bar_me() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case
+    when public.is_owner() then jsonb_build_object('name', 'เจ้าของ', 'main', true)
+    else (select jsonb_build_object('name', name, 'main', false) from public.bar_owners where user_id = auth.uid())
+  end
+$$;
+-- รหัสสมัครผู้ดูแลสต็อก: ดูและเปลี่ยนได้เฉพาะเจ้าของร้านตัวจริง
+create or replace function public.bar_owner_code(p_new boolean default false) returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+begin
+  if not public.is_owner() then raise exception 'not_allowed'; end if;
+  if p_new then update public.bar_secrets set value = upper(encode(gen_random_bytes(6), 'hex')) where key = 'owner_code'; end if;
+  return (select value from public.bar_secrets where key = 'owner_code');
+end $$;
+grant execute on function public.bar_is_owner(), public.bar_only(), public.bar_me(), public.bar_owner_code(boolean) to authenticated;
+
 -- ---------- สิทธิ์ ----------
 -- เจ้าของ: ทำได้ทุกอย่างผ่านล็อกอินเดิม   ลูกน้อง: ไม่มีสิทธิ์ตรงกับตาราง ต้องผ่านฟังก์ชันด้านล่างเท่านั้น
 alter table public.bar_items    enable row level security;
@@ -87,11 +126,11 @@ drop policy if exists bar_items_owner  on public.bar_items;
 drop policy if exists bar_staff_owner  on public.bar_staff;
 drop policy if exists bar_counts_owner on public.bar_counts;
 drop policy if exists bar_days_owner   on public.bar_days;
-create policy bar_items_owner  on public.bar_items  for all to authenticated using (public.is_owner()) with check (public.is_owner());
-create policy bar_staff_owner  on public.bar_staff  for select to authenticated using (public.is_owner());
-create policy bar_counts_owner on public.bar_counts for all to authenticated using (public.is_owner()) with check (public.is_owner());
-create policy bar_days_owner   on public.bar_days   for all to authenticated using (public.is_owner()) with check (public.is_owner());
-create policy bar_edits_owner  on public.bar_edits  for select to authenticated using (public.is_owner());
+create policy bar_items_owner  on public.bar_items  for all to authenticated using (public.bar_is_owner()) with check (public.bar_is_owner());
+create policy bar_staff_owner  on public.bar_staff  for select to authenticated using (public.bar_is_owner());
+create policy bar_counts_owner on public.bar_counts for all to authenticated using (public.bar_is_owner()) with check (public.bar_is_owner());
+create policy bar_days_owner   on public.bar_days   for all to authenticated using (public.bar_is_owner()) with check (public.bar_is_owner());
+create policy bar_edits_owner  on public.bar_edits  for select to authenticated using (public.bar_is_owner());
 -- bar_sessions: ไม่มี policy = ไม่มีใครอ่านตรงได้
 
 -- วันทำงานของร้าน (ตัดวันตอนตี 6 เวลาไทย)
@@ -192,7 +231,7 @@ create or replace function public.bar_set_staff(p_id uuid, p_name text, p_pin te
 language plpgsql volatile security definer set search_path = public, extensions as $$
 declare r uuid;
 begin
-  if not public.is_owner() then raise exception 'not_allowed'; end if;
+  if not public.bar_is_owner() then raise exception 'not_allowed'; end if;
   if p_pin is not null and p_pin !~ '^\d{4}$' then raise exception 'bad_pin'; end if;
   if p_id is null then
     if p_pin is null then raise exception 'bad_pin'; end if;
@@ -223,7 +262,7 @@ language plpgsql security definer set search_path = public as $$
 declare f text; o numeric; n numeric; by_who text; nm text; sent boolean; last_id bigint; last_old numeric;
 begin
   sent := exists(select 1 from public.bar_days where day = new.day and done_at is not null);
-  by_who := case when public.is_owner() then 'เจ้าของ' else coalesce(new.counted_by, '?') end;
+  by_who := case when public.bar_is_owner() then public.bar_me() ->> 'name' else coalesce(new.counted_by, '?') end;
   select name into nm from public.bar_items where id = new.item_id;
   foreach f in array array['recv','wh','front','shop_use','pos'] loop
     n := (to_jsonb(new) ->> f)::numeric;
@@ -275,3 +314,38 @@ select v.cat, v.name, v.per, v.unit, v.pack, v.sort from (values
  ('liquor','ผ้าเย็น ใหญ่',10,'ซอง','แพค',28),('liquor','Ballantine 10',null,'ขวด','ลัง',29),('liquor','Ballantine Finest',null,'ขวด','ลัง',30)
 ) as v(cat,name,per,unit,pack,sort)
 where not exists (select 1 from public.bar_items);
+
+-- =====================================================================
+--  ส่วนที่ใช้ร่วมกับแอพรายจ่าย (แก้เท่าที่จำเป็น)
+-- =====================================================================
+-- ตัวรับสมัคร: ของเดิมทุกบรรทัด + เพิ่มเฉพาะกรณี kind = 'bar_owner' (ไม่สร้าง profiles จึงไม่มีตัวตนในแอพรายจ่าย)
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path to 'public', 'auth' as $function$
+declare m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  code text := m ->> 'code'; kind text := m ->> 'kind';
+  nm text := coalesce(nullif(trim(m ->> 'name'), ''), 'พนักงาน'); r text;
+begin
+  if kind = 'bar_owner' then
+    if code is null or upper(trim(code)) is distinct from (select value from public.bar_secrets where key = 'owner_code') then raise exception 'bar_code_invalid'; end if;
+    insert into public.bar_owners (user_id, name) values (new.id, left(coalesce(nullif(split_part(new.email, '@', 1), ''), 'ผู้ดูแลสต็อก'), 60));
+    update auth.users set raw_user_meta_data = raw_user_meta_data - 'code' where id = new.id;
+    return new;
+  end if;
+  if kind = 'owner' then
+    if code is null or code is distinct from (select value from public.app_secrets where key = 'owner_code') then raise exception 'owner_code_invalid'; end if;
+    r := 'owner';
+  elsif kind = 'staff' then
+    if code is null or code is distinct from (select value from public.app_secrets where key = 'invite_code') then raise exception 'invite_code_invalid'; end if;
+    r := 'staff';
+  else
+    raise exception 'signup_not_allowed';
+  end if;
+  insert into public.profiles (id, name, role) values (new.id, left(nm, 60), r);
+  update auth.users set raw_user_meta_data = raw_user_meta_data - 'code' where id = new.id;
+  return new;
+end $function$;
+
+-- บัญชีผู้ดูแลสต็อกแตะข้อมูลแอพรายจ่ายไม่ได้เลย (คนอื่นไม่ได้รับผลกระทบ)
+drop policy if exists docs_block_bar_only on public.docs;
+create policy docs_block_bar_only on public.docs as restrictive for all to authenticated
+  using (not public.bar_only()) with check (not public.bar_only());
