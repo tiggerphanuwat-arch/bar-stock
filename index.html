@@ -284,7 +284,8 @@ const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const show=v=>v==null?"–":(Math.round(v*100)/100).toLocaleString("th-TH");
 const errc=(c,m)=>Object.assign(new Error(m||c),{code:c});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
-const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าอีเมลนี้ยังไม่เคยสมัคร ให้กด “ลงทะเบียนเจ้าของร้าน (ครั้งแรก)” ด้านล่าง",
+  bad_code:"รหัสเจ้าของร้านไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
   not_owner:"บัญชีนี้ไม่ใช่เจ้าของร้าน",not_setup:"ฐานข้อมูลสต็อกยังไม่ได้ตั้งค่า (ยังไม่ได้รัน setup.sql)",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
   day_closed:"วันนี้แก้ไม่ได้แล้ว (ลูกน้องแก้ได้แค่วันนี้กับเมื่อวาน)",bad_pin:"PIN ต้องเป็นตัวเลข 4 หลัก",dup:"มีชื่อนี้แล้ว"};
 const msg=e=>MSG[e&&e.code]||("เกิดข้อผิดพลาด: "+((e&&e.message)||""));
@@ -338,6 +339,7 @@ function makeDemo(){
     async restore(){return sess},
     async names(){return wait(db.staff.filter(s=>s.active).map(s=>s.name).sort())},
     async loginStaff(n,p){await wait();const s=db.staff.find(x=>x.name===n&&x.active);if(!s||s.pin!==p)throw errc("bad_login");setS({role:"staff",name:n});return sess},
+    async registerOwner(){await wait();setS({role:"owner",name:"เจ้าของ"});return sess},
     async loginOwner(){await wait();setS({role:"owner",name:"เจ้าของ"});return sess},
     async logout(){setS(null)},
     async loadDay(day){
@@ -389,7 +391,12 @@ function makeSupa(){
     async names(){return chk(await cl.rpc("bar_staff_names"))||[]},
     async loginStaff(n,p){const r=chk(await cl.rpc("bar_login",{p_name:n,p_pin:p}));if(r.error)throw errc(r.error);
       sess={role:"staff",token:r.token,name:r.name};try{localStorage.setItem(SK,JSON.stringify({token:r.token,name:r.name}))}catch(e){}return sess},
-    async loginOwner(email,pw){const r=await cl.auth.signInWithPassword({email,password:pw});if(r.error)throw errc(/fetch|network/i.test(r.error.message)?"offline":"bad_owner");
+    async registerOwner(email,pw,ownerCode){
+      const r=await cl.auth.signUp({email,password:pw,options:{data:{kind:"owner",code:ownerCode,name:"เจ้าของ"}}});
+      if(r.error){const m=r.error.message||"";throw errc(/already registered|already exists/i.test(m)?"registered":/database error|owner_code/i.test(m)?"bad_code":/password/i.test(m)?"weak_pw":/rate|too many/i.test(m)?"rate":/fetch|network|load failed/i.test(m)?"offline":"error",m)}
+      if(!r.data.session)throw errc("error","สมัครแล้วแต่ยังเข้าไม่ได้ ลองกด “กลับไปเข้าสู่ระบบ”");
+      sess={role:"owner",name:"เจ้าของ"};return sess},
+    async loginOwner(email,pw){const r=await cl.auth.signInWithPassword({email,password:pw});if(r.error)throw errc(/fetch|network|load failed/i.test(r.error.message)?"offline":"bad_owner");
       const p=await ownerProfile(r.data.user.id);if(!p||p.role!=="owner"){await cl.auth.signOut({scope:"local"});throw errc("not_owner")}
       sess={role:"owner",name:p.name||"เจ้าของ"};return sess},
     async logout(){if(staff()){try{await cl.rpc("bar_logout",{p_token:sess.token})}catch(e){}try{localStorage.removeItem(SK)}catch(e){}}
@@ -435,7 +442,7 @@ const API=DEMO?makeDemo():makeSupa();
 
 /* ===== สถานะแอพ ===== */
 const S={sess:null,day:bizDay(),today:bizDay(),items:[],counts:{},info:null,prev:null,cat:"beer",q:"",tab:"sum",filter:"all",
-  open:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
+  open:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
 const pending=new Map(),failed=new Map();let inflight=0,saveErr=false;   // failed = ยอดที่ยังส่งไม่สำเร็จ จะลองส่งใหม่
 async function send(key,fn){
   inflight++;setSync();
@@ -469,21 +476,27 @@ async function showLogin(){
     if(L.name){h+='<div class="muted" style="text-align:center;font-size:14px">ใส่ PIN 4 หลัก</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<L.pin.length?"on":"")+'"></i>').join("")+'</div><div class="pad">'+
       [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":'<button data-k="'+k+'"'+(L.busy?" disabled":"")+">"+k+"</button>").join("")+"</div>"}
   }else{
-    h+='<div class="muted" style="font-size:14px">ใช้อีเมลและรหัสผ่านเดียวกับบัญชีเจ้าของร้าน</div>'+
+    h+='<div class="muted" style="font-size:14px">'+(L.reg?"สมัครบัญชีเจ้าของร้านใหม่ ตั้งรหัสผ่านของคุณเอง แล้วใส่รหัสเจ้าของร้าน":"ใช้อีเมลและรหัสผ่านเดียวกับบัญชีเจ้าของร้าน")+'</div>'+
       '<input class="inp" id="lg-email" type="email" placeholder="อีเมล" autocomplete="username" value="'+esc(L.email)+'">'+
-      '<input class="inp" id="lg-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" value="'+esc(L.pw)+'">'+
-      '<button class="btn primary block" id="lg-go"'+(L.busy?" disabled":"")+">"+(L.busy?"กำลังเข้า…":"เข้าสู่ระบบ")+"</button>";
+      '<input class="inp" id="lg-pw" type="password" placeholder="'+(L.reg?"ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)":"รหัสผ่าน")+'" autocomplete="'+(L.reg?"new-password":"current-password")+'" value="'+esc(L.pw)+'">'+
+      (L.reg?'<input class="inp" id="lg-code" type="text" placeholder="รหัสเจ้าของร้าน" autocomplete="off" autocapitalize="characters" value="'+esc(L.code)+'"><div class="muted" style="font-size:13px">รหัสเจ้าของร้านดูได้จากเว็บสมุดจ่ายรายวัน: เจ้าของเดิมกดรูปฟันเฟือง · บัญชีนี้จะใช้เข้าเว็บนั้นในฐานะเจ้าของได้ด้วย</div>':"")+
+      '<button class="btn primary block" id="lg-go"'+(L.busy?" disabled":"")+">"+(L.busy?"กำลังเข้า…":L.reg?"ลงทะเบียนและเข้าใช้งาน":"เข้าสู่ระบบ")+"</button>"+
+      '<button class="btn sm" id="lg-reg" style="justify-self:center">'+(L.reg?"กลับไปเข้าสู่ระบบ":"ลงทะเบียนเจ้าของร้าน (ครั้งแรก)")+"</button>";
   }
   if(L.msg)h+='<div class="banner bad" style="margin:0">'+esc(L.msg)+"</div>";
   if(DEMO)h+='<div class="banner warn" style="margin:0">ลองใช้: ลูกน้อง “น้องเอ” PIN 1111 · เจ้าของ ใส่อะไรก็ได้</div>';
   $("#view").innerHTML=h+"</div>";
   const em=$("#lg-email"),pw=$("#lg-pw");
+  const cd=$("#lg-code");if(cd){cd.oninput=()=>L.code=cd.value;cd.onkeydown=e=>{if(e.key==="Enter")ownerGo()}}
+  const rg=$("#lg-reg");if(rg)rg.onclick=()=>{L.reg=!L.reg;L.msg="";showLogin()};
   if(em){em.oninput=()=>L.email=em.value;pw.oninput=()=>L.pw=pw.value;pw.onkeydown=e=>{if(e.key==="Enter")ownerGo()};$("#lg-go").onclick=ownerGo}
 }
 async function staffGo(){const L=S.login;L.busy=true;L.msg="";showLogin();
   try{S.sess=await API.loginStaff(L.name,L.pin);L.busy=false;L.pin="";startApp()}catch(e){L.busy=false;L.pin="";L.msg=msg(e);showLogin()}}
-async function ownerGo(){const L=S.login;if(!L.email||!L.pw){L.msg="ใส่อีเมลและรหัสผ่าน";return showLogin()}L.busy=true;L.msg="";showLogin();
-  try{S.sess=await API.loginOwner(L.email.trim(),L.pw);L.busy=false;L.pw="";startApp()}catch(e){L.busy=false;L.msg=msg(e);showLogin()}}
+async function ownerGo(){const L=S.login;if(L.busy)return;
+  const bad=!L.email||!L.pw?"ใส่อีเมลและรหัสผ่าน":L.reg&&L.pw.length<6?"รหัสผ่านอย่างน้อย 6 ตัว":L.reg&&!L.code.trim()?"ใส่รหัสเจ้าของร้านก่อน":"";
+  if(bad){L.msg=bad;return showLogin()}L.busy=true;L.msg="";showLogin();
+  try{const email=L.email.trim().toLowerCase();S.sess=L.reg?await API.registerOwner(email,L.pw,L.code.trim()):await API.loginOwner(email,L.pw);L.busy=false;L.pw="";L.code="";L.reg=false;startApp()}catch(e){L.busy=false;L.msg=msg(e);showLogin()}}
 
 function startApp(){
   $("#who").textContent=(S.sess.role==="owner"?"เจ้าของ · ":"ผู้ตรวจ · ")+S.sess.name;$("#logout").hidden=false;setSync();
