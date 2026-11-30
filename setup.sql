@@ -47,6 +47,8 @@ create table if not exists public.bar_counts (          -- ยอดนับร
   primary key (day, item_id)
 );
 
+alter table public.bar_counts add column if not exists note text;   -- หมายเหตุ
+
 create table if not exists public.bar_days (            -- ส่งยอดนับของแต่ละวัน
   day        date primary key,
   checker    text,
@@ -192,7 +194,7 @@ begin
        (select jsonb_object_agg(c.item_id, jsonb_build_object('recv',c.recv,'wh',c.wh,'front',c.front)) from public.bar_counts c where c.day = pd)) end,
     'today', public.bar_today(),
     'items', coalesce((select jsonb_agg(to_jsonb(i) order by i.cat, i.sort) from public.bar_items i where i.active), '[]'),
-    'counts', coalesce((select jsonb_object_agg(c.item_id, jsonb_build_object('recv',c.recv,'wh',c.wh,'front',c.front,'shop_use',c.shop_use))
+    'counts', coalesce((select jsonb_object_agg(c.item_id, jsonb_build_object('recv',c.recv,'wh',c.wh,'front',c.front,'shop_use',c.shop_use,'note',c.note))
                         from public.bar_counts c where c.day = p_day), '{}'),
     'info', (select to_jsonb(d) from public.bar_days d where d.day = p_day));
 end $$;
@@ -210,6 +212,17 @@ begin
   on conflict (day, item_id) do update set recv = excluded.recv, wh = excluded.wh, front = excluded.front,
     shop_use = excluded.shop_use, counted_by = excluded.counted_by, updated_at = now();
 end $$;
+
+-- ลูกน้องใส่หมายเหตุ (เฉพาะวันนี้และเมื่อวาน)
+create or replace function public.bar_note(p_token text, p_day date, p_item uuid, p_note text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare s public.bar_staff := public.bar_who(p_token);
+begin
+  if p_day not between public.bar_today() - 1 and public.bar_today() then raise exception 'day_closed'; end if;
+  insert into public.bar_counts (day, item_id, note, counted_by) values (p_day, p_item, nullif(left(trim(p_note), 300), ''), s.name)
+  on conflict (day, item_id) do update set note = excluded.note, updated_at = now();
+end $$;
+grant execute on function public.bar_note(text,date,uuid,text) to anon, authenticated;
 
 -- ลูกน้องกดส่งยอดนับ
 create or replace function public.bar_submit(p_token text, p_day date) returns void
