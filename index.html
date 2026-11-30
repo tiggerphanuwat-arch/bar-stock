@@ -250,6 +250,9 @@ button.mrow{background:none;border-width:1px 0 0}
 .mrow .nm{font-size:19px;font-weight:700}.mrow .nm small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 main>.btn.block{margin-bottom:12px}
 .code{font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--surface-2);border-radius:12px;padding:12px;margin-bottom:8px;user-select:all}
+.note{margin-top:10px;font-size:16px;border-width:2px}
+.acts{flex-wrap:wrap}.acts button{min-width:30%}
+.notetext{font-size:15px;font-weight:500;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px);text-align:center}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
 
@@ -353,6 +356,7 @@ function makeDemo(){
       return wait({today:bizDay(),items,counts,info:db.days[day]||null,prev,edits:own?clone((db.edits||[]).filter(e=>e.day===day)):[]});
     },
     async save(day,id,c){if(!canEdit(day))throw errc("day_closed");const m=db.counts[day]=db.counts[day]||{};const old=Object.assign({},m[id]);m[id]=Object.assign(m[id]||{},{recv:c.recv,wh:c.wh,front:c.front,shop_use:c.shop_use,counted_by:sess.name});logEdit(day,id,old,m[id]);save();return wait()},
+    async saveNote(day,id,note){if(!canEdit(day))throw errc("day_closed");const m=db.counts[day]=db.counts[day]||{};m[id]=Object.assign(m[id]||{},{note});save();return wait()},
     async savePos(day,id,pos){const m=db.counts[day]=db.counts[day]||{};const old=Object.assign({},m[id]);m[id]=Object.assign(m[id]||{},{pos});logEdit(day,id,old,m[id]);save();return wait()},
     async loadMonth(month){const from=month+"-01",to=month+"-31";
       const before=Object.keys(db.counts).filter(d=>d<from&&hasCount(db.counts[d])).sort().pop();
@@ -431,6 +435,9 @@ function makeSupa(){
     async save(day,id,c){
       if(staff())return chk(await cl.rpc("bar_save",{p_token:sess.token,p_day:day,p_item:id,p_recv:c.recv,p_wh:c.wh,p_front:c.front,p_use:c.shop_use}));
       return chk(await cl.from("bar_counts").upsert({day,item_id:id,recv:c.recv,wh:c.wh,front:c.front,shop_use:c.shop_use,counted_by:sess.name,updated_at:new Date().toISOString()},{onConflict:"day,item_id"}))},
+    async saveNote(day,id,note){
+      if(staff())return chk(await cl.rpc("bar_note",{p_token:sess.token,p_day:day,p_item:id,p_note:note||""}));
+      return chk(await cl.from("bar_counts").upsert({day,item_id:id,note},{onConflict:"day,item_id"}))},
     async savePos(day,id,pos){return chk(await cl.from("bar_counts").upsert({day,item_id:id,pos},{onConflict:"day,item_id"}))},
     async submit(day){if(staff())return chk(await cl.rpc("bar_submit",{p_token:sess.token,p_day:day}));
       return chk(await cl.from("bar_days").upsert({day,checker:sess.name,done_at:new Date().toISOString()}))},
@@ -446,7 +453,7 @@ const API=DEMO?makeDemo():makeSupa();
 
 /* ===== สถานะแอพ ===== */
 const S={sess:null,day:bizDay(),today:bizDay(),items:[],counts:{},info:null,prev:null,cat:"beer",q:"",tab:"sum",filter:"all",
-  open:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
+  open:{},noteOpen:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
 const pending=new Map(),failed=new Map();let inflight=0,saveErr=false;   // failed = ยอดที่ยังส่งไม่สำเร็จ จะลองส่งใหม่
 async function send(key,fn){
   inflight++;setSync();
@@ -579,6 +586,7 @@ function calcB(it){
   if(u!=null&&u<0)h+='<div class="warnline">ใช้ไปติดลบ: นับผิด หรือลืมใส่รับเข้า?</div>';
   return h+"</div>";
 }
+const noteInput=(it,c)=>'<input class="inp note" data-note maxlength="300" placeholder="หมายเหตุ เช่น แตก 1 ขวด" aria-label="หมายเหตุ '+esc(it.name)+'" value="'+esc(c.note||"")+'">';
 function negUsed(it){const{k,hasPrev}=cmp(it);return hasPrev&&k.counted&&k.stock!=null&&k.stock-k.total<0}
 function card(it){
   const c=S.counts[it.id]||{},per=it.per,k=calc(it,c,null),U=esc(it.unit),P=esc(it.pack);
@@ -592,8 +600,9 @@ function card(it){
     '<div class="pack">'+(per?'1 <span class="u-c">'+P+'</span> = '+per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
     '<div class="cnt">'+(per?box("wh",c.wh,"โกดัง","crate",P):box("wh",c.wh,"โกดัง","bottle",U))+box("front",c.front,"หน้าร้าน","bottle",U)+"</div>"+
     '<div data-calc>'+calcB(it)+"</div>"+
-    '<div class="acts"><button data-zero="'+it.id+'">หมด (0)</button>'+(open?"":'<button data-more="'+it.id+'">+ รับเข้า / ร้านใช้</button>')+"</div>"+
+    '<div class="acts"><button data-zero="'+it.id+'">หมด (0)</button>'+(open?"":'<button data-more="'+it.id+'">+ รับเข้า / ร้านใช้</button>')+(c.note||S.noteOpen[it.id]?"":'<button data-noteopen="'+it.id+'">+ หมายเหตุ</button>')+"</div>"+
     (open?'<div class="extra">'+(per?mini("rc",rc.c,"รับเข้า<br>("+P+")","crate"):"<span></span>")+mini("rb",rc.b,"รับเข้า<br>("+U+")","bottle")+mini("shop_use",c.shop_use,"ร้านใช้<br>("+U+")","bottle")+"</div>":"")+
+    (c.note||S.noteOpen[it.id]?noteInput(it,c):"")+
     "</article>";
 }
 function vSubmit(){
@@ -644,7 +653,7 @@ function sRow(r){
   return'<div class="srow'+cls+'" data-id="'+it.id+'"><div class="h"><div class="nm" style="flex:1">'+esc(it.name)+(S.edits.some(e=>e.item_id===it.id)?' <span class="edtag">มีการแก้</span>':"")+'</div><span data-res>'+resChip(r)+"</span></div>"+
     '<div class="pack">'+(it.per?'1 <span class="u-c">'+P+'</span> = '+it.per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
     calcB(it)+
-    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">ร้านใช้ <b>'+show(c.shop_use||0)+"</b> "+U+"<br>ควรขายได้ <b>"+show(k.used)+"</b> "+U+"</span></div></div>";
+    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">ร้านใช้ <b>'+show(c.shop_use||0)+"</b> "+U+"<br>ควรขายได้ <b>"+show(k.used)+"</b> "+U+"</span></div>"+noteInput(it,c)+"</div>";
 }
 
 /* ประวัติการแก้ */
@@ -703,6 +712,8 @@ function vMonth(){
   h+='<div class="kpis"><div class="kpi"><b class="num">'+days.length+'</b><span>วันที่มีการนับ</span></div><div class="kpi'+(sh.length?" bad":"")+'"><b class="num">'+show(sum(sh,"short"))+'</b><span>ของขาดรวม (ชิ้น)</span></div><div class="kpi"><b class="num">'+show(sum(ov,"over"))+'</b><span>ของเกินรวม</span></div><div class="kpi"><b class="num">'+S.mdata.edits.length+"</b><span>การแก้ย้อนหลัง</span></div></div>";
   h+='<button class="btn primary block" data-act="xlsx-month"'+(S.mbusy?" disabled":"")+">ดาวน์โหลด Excel ทั้งเดือน</button>";
   h+=editsBox(S.mdata.edits,true);
+  const notes=days.slice().reverse().flatMap(d=>d.rows.filter(r=>r.c.note).map(r=>({d:d.day,name:r.it.name,note:r.c.note})));
+  if(notes.length)h+='<div class="panel"><h3>หมายเหตุในเดือนนี้</h3>'+notes.map(n=>'<button class="mrow day" data-goday="'+n.d+'"><div class="nm">'+esc(n.name)+"<small>"+fmtDay(n.d)+'</small><div class="notetext">'+esc(n.note)+"</div></div></button>").join("")+"</div>";
   const mlist=(l,f,cls)=>l.map(x=>'<div class="mrow"><div class="nm">'+esc(x.it.name)+"<small>ใช้ไป "+show(x.used)+" · ร้านใช้ "+show(x.shop)+" · POS "+show(x.pos)+'</small></div><span class="res '+cls+'">'+(f==="short"?"ขาด ":"เกิน ")+show(x[f])+"</span></div>").join("");
   h+='<div class="panel"><h3>สินค้าที่ขาด (มากไปน้อย)</h3>'+(sh.length?mlist(sh,"short","short"):'<div class="muted">ไม่มีของขาดในเดือนนี้</div>')+"</div>";
   if(ov.length)h+='<div class="panel"><h3>สินค้าที่เกิน</h3>'+mlist(ov,"over","over")+"</div>";
@@ -721,14 +732,15 @@ function loadXlsx(){
 function styleRow(row,fill,bold){row.eachCell({includeEmpty:true},c=>{c.border={top:{style:"thin"},left:{style:"thin"},bottom:{style:"thin"},right:{style:"thin"}};if(fill)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};if(bold)c.font={bold:true};c.alignment={vertical:"middle",horizontal:c.col===1?"left":"center"}})}
 function daySheet(wb,name,d){
   const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  ws.columns=[34,9,11,9,10,9,9,9,9,24].map(width=>({width}));
+  ws.columns=[34,9,11,9,10,9,9,9,9,40].map(width=>({width}));
   ws.addRow(["STOCK เครื่องดื่ม วันที่ "+fmtDay(d.day,{weekday:"long",month:"long",year:"numeric"})+"    ชื่อผู้ตรวจเช็ค: "+((d.info&&d.info.checker)||"-")]);ws.mergeCells("A1:J1");styleRow(ws.getRow(1),"FF4472B0",true);
   CATS.forEach(cat=>{
     styleRow(ws.addRow(["รายการ ("+cat.name+")","รับเข้า","ยอดสต็อค","นับลัง","หน้าร้าน","รวม","ร้านใช้","POS","(+/-)","หมายเหตุ"]),cat.id==="beer"?"FF4FAEEA":"FFE8342A",true);
     d.rows.filter(r=>r.it.cat===cat.id).forEach(({it,c,k})=>{
       const v=x=>x==null?null:+x,diff=k.diff==null?null:(Math.abs(k.diff)<1e-9?0:-k.diff);
-      const row=ws.addRow([it.name+(it.per?" ("+it.per+" "+it.unit+"/"+it.pack+")":""),v(c.recv),k.stock,v(c.wh),v(c.front),k.total,v(c.shop_use),v(c.pos),diff,!k.counted?"ยังไม่นับ":diff<0?"ขาด":diff>0?"เกิน":""]);
-      styleRow(row);if(diff){row.getCell(9).font={bold:true,color:{argb:diff<0?"FFC81E1E":"FFC2410C"}}}
+      const row=ws.addRow([it.name+(it.per?" ("+it.per+" "+it.unit+"/"+it.pack+")":""),v(c.recv),k.stock,v(c.wh),v(c.front),k.total,v(c.shop_use),v(c.pos),diff,[!k.counted?"ยังไม่นับ":diff<0?"ขาด":diff>0?"เกิน":"",c.note||""].filter(Boolean).join(" · ")]);
+      
+      styleRow(row);row.getCell(10).alignment={vertical:"middle",horizontal:"left",wrapText:true};if(diff){row.getCell(9).font={bold:true,color:{argb:diff<0?"FFC81E1E":"FFC2410C"}}}
     });
   });
   ws.addRow(["(+/-): ติดลบ = ของขาด, บวก = ของเกิน"]);
@@ -824,6 +836,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.day){await flush();S.day=t.dataset.day;return load()}
   if(t.dataset.dshift){await flush();S.day=addDays(S.day,+t.dataset.dshift);if(S.day>S.today)S.day=S.today;return load()}
   if(t.dataset.c){S.cat=t.dataset.c;render();const cats=$(".cats");if(cats&&window.scrollY>cats.offsetTop)window.scrollTo(0,$(".search").offsetTop-120);return}
+  if(t.dataset.noteopen){const id=t.dataset.noteopen;S.noteOpen[id]=true;render();const i=document.querySelector('.card[data-id="'+id+'"] [data-note]');i&&i.focus();return}
   if(t.dataset.more){S.open[t.dataset.more]=true;return render()}
   if(t.dataset.zero){const card=t.closest(".card"),id=t.dataset.zero;card.querySelectorAll('input[data-f="wh"],input[data-f="front"]').forEach(i=>i.value=0);
     const c=S.counts[id]=S.counts[id]||{};c.wh=0;c.front=0;updCard(id);return queueSave(id)}
@@ -866,6 +879,10 @@ document.addEventListener("click",async e=>{
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="q"){S.q=t.value;const pos=t.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos)}catch(er){}return}
+  if(t.hasAttribute("data-note")){const id=t.closest("[data-id]").dataset.id,c=S.counts[id]=S.counts[id]||{};c.note=t.value.trim()||null;
+    const day=S.day,val=c.note,key="note"+id,old=pending.get(key);if(old)clearTimeout(old.t);
+    const run=()=>send(day+"|"+key,()=>API.saveNote(day,id,val));
+    pending.set(key,{run,t:setTimeout(()=>{pending.delete(key);run()},900)});return setSync()}
   if(t.dataset.f){const card=t.closest(".card");return setField(card.dataset.id,t.dataset.f,t.value)}
   if(t.hasAttribute("data-pos")){const row=t.closest(".srow"),id=row.dataset.id,c=S.counts[id]=S.counts[id]||{};c.pos=num(t.value)==null?null:Math.max(0,Math.round(num(t.value)));
     const r=rowData().find(x=>x.it.id===id);row.querySelector("[data-res]").innerHTML=resChip(r);
@@ -881,7 +898,7 @@ document.addEventListener("change",async e=>{
     if(f==="per")it.per=num(t.value)&&num(t.value)>0?Math.round(num(t.value)):null;else if(t.value.trim())it[f]=t.value.trim();else return render();
     try{await API.saveItem(it);toast("บันทึกแล้ว")}catch(er){toast(msg(er))}}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".step input,.mini input,[data-pos],[data-if]"))e.target.blur()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".step input,.mini input,[data-pos],[data-if],[data-note]"))e.target.blur()});
 document.addEventListener("focusin",e=>{if(e.target.matches(".step input,.mini input,[data-pos]"))setTimeout(()=>{try{e.target.select()}catch(er){}},0)});
 window.addEventListener("beforeunload",e=>{if(pending.size||inflight||failed.size){e.preventDefault();e.returnValue=""}});
 const idle=()=>!pending.size&&!inflight&&!failed.size&&!(document.activeElement&&document.activeElement.matches("input"));
