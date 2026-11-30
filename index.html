@@ -249,6 +249,7 @@ main{max-width:960px;margin:0 auto;padding:12px 16px 120px}
 button.mrow{background:none;border-width:1px 0 0}
 .mrow .nm{font-size:19px;font-weight:700}.mrow .nm small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 main>.btn.block{margin-bottom:12px}
+.code{font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--surface-2);border-radius:12px;padding:12px;margin-bottom:8px;user-select:all}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px);text-align:center}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
 
@@ -284,9 +285,9 @@ const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const show=v=>v==null?"–":(Math.round(v*100)/100).toLocaleString("th-TH");
 const errc=(c,m)=>Object.assign(new Error(m||c),{code:c});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
-const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าอีเมลนี้ยังไม่เคยสมัคร ให้กด “ลงทะเบียนเจ้าของร้าน (ครั้งแรก)” ด้านล่าง",
-  bad_code:"รหัสเจ้าของร้านไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
-  not_owner:"บัญชีนี้ไม่ใช่เจ้าของร้าน",not_setup:"ฐานข้อมูลสต็อกยังไม่ได้ตั้งค่า (ยังไม่ได้รัน setup.sql)",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
+const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าอีเมลนี้ยังไม่เคยสมัคร ให้กด “ลงทะเบียนผู้ดูแลสต็อก (ครั้งแรก)” ด้านล่าง",
+  bad_code:"รหัสผู้ดูแลสต็อกไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
+  not_owner:"บัญชีนี้ไม่มีสิทธิ์เจ้าของในแอพสต็อก",not_setup:"ฐานข้อมูลสต็อกยังไม่ได้ตั้งค่า (ยังไม่ได้รัน setup.sql)",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
   day_closed:"วันนี้แก้ไม่ได้แล้ว (ลูกน้องแก้ได้แค่วันนี้กับเมื่อวาน)",bad_pin:"PIN ต้องเป็นตัวเลข 4 หลัก",dup:"มีชื่อนี้แล้ว"};
 const msg=e=>MSG[e&&e.code]||("เกิดข้อผิดพลาด: "+((e&&e.message)||""));
 
@@ -339,8 +340,9 @@ function makeDemo(){
     async restore(){return sess},
     async names(){return wait(db.staff.filter(s=>s.active).map(s=>s.name).sort())},
     async loginStaff(n,p){await wait();const s=db.staff.find(x=>x.name===n&&x.active);if(!s||s.pin!==p)throw errc("bad_login");setS({role:"staff",name:n});return sess},
-    async registerOwner(){await wait();setS({role:"owner",name:"เจ้าของ"});return sess},
-    async loginOwner(){await wait();setS({role:"owner",name:"เจ้าของ"});return sess},
+    async registerOwner(){await wait();setS({role:"owner",name:"ผู้ดูแล",main:false});return sess},
+    async ownerCode(fresh){if(fresh||!db.code){db.code=Math.random().toString(16).slice(2,14).toUpperCase();save()}return wait(db.code)},
+    async loginOwner(){await wait();setS({role:"owner",name:"เจ้าของ",main:true});return sess},
     async logout(){setS(null)},
     async loadDay(day){
       const own=sess.role==="owner";
@@ -380,25 +382,27 @@ function makeSupa(){
     if(/PGRST202|42P01|42883|Could not find|does not exist|schema cache/.test(m))return"not_setup";
     if(/fetch|network|load failed|timeout/i.test(m))return"offline";return"error"};
   const chk=r=>{if(r.error)throw errc(code(r.error),r.error.message);return r.data};
-  const ownerProfile=async uid=>chk(await cl.from("profiles").select("name,role").eq("id",uid).maybeSingle());
+  const ownerInfo=async()=>chk(await cl.rpc("bar_me"));   // null = ไม่ใช่เจ้าของหรือผู้ดูแลสต็อก
   const staff=()=>sess&&sess.role==="staff";
   return{demo:false,
     async restore(){
       try{const s=JSON.parse(localStorage.getItem(SK));if(s&&s.token){sess={role:"staff",token:s.token,name:s.name};return sess}}catch(e){}
       const {data}=await cl.auth.getSession();const u=data&&data.session&&data.session.user;if(!u)return null;
-      const p=await ownerProfile(u.id);if(!p||p.role!=="owner"){await cl.auth.signOut({scope:"local"});return null}
-      sess={role:"owner",name:p.name||"เจ้าของ"};return sess},
+      const p=await ownerInfo();if(!p){await cl.auth.signOut({scope:"local"});return null}
+      sess={role:"owner",name:p.name,main:p.main};return sess},
     async names(){return chk(await cl.rpc("bar_staff_names"))||[]},
     async loginStaff(n,p){const r=chk(await cl.rpc("bar_login",{p_name:n,p_pin:p}));if(r.error)throw errc(r.error);
       sess={role:"staff",token:r.token,name:r.name};try{localStorage.setItem(SK,JSON.stringify({token:r.token,name:r.name}))}catch(e){}return sess},
     async registerOwner(email,pw,ownerCode){
-      const r=await cl.auth.signUp({email,password:pw,options:{data:{kind:"owner",code:ownerCode,name:"เจ้าของ"}}});
-      if(r.error){const m=r.error.message||"";throw errc(/already registered|already exists/i.test(m)?"registered":/database error|owner_code/i.test(m)?"bad_code":/password/i.test(m)?"weak_pw":/rate|too many/i.test(m)?"rate":/fetch|network|load failed/i.test(m)?"offline":"error",m)}
+      const r=await cl.auth.signUp({email,password:pw,options:{data:{kind:"bar_owner",code:ownerCode}}});
+      if(r.error){const m=r.error.message||"";throw errc(/already registered|already exists/i.test(m)?"registered":/database error|bar_code/i.test(m)?"bad_code":/password/i.test(m)?"weak_pw":/rate|too many/i.test(m)?"rate":/fetch|network|load failed/i.test(m)?"offline":"error",m)}
       if(!r.data.session)throw errc("error","สมัครแล้วแต่ยังเข้าไม่ได้ ลองกด “กลับไปเข้าสู่ระบบ”");
-      sess={role:"owner",name:"เจ้าของ"};return sess},
+      const p=await ownerInfo();if(!p)throw errc("not_owner");
+      sess={role:"owner",name:p.name,main:p.main};return sess},
+    async ownerCode(fresh){return chk(await cl.rpc("bar_owner_code",{p_new:!!fresh}))},
     async loginOwner(email,pw){const r=await cl.auth.signInWithPassword({email,password:pw});if(r.error)throw errc(/fetch|network|load failed/i.test(r.error.message)?"offline":"bad_owner");
-      const p=await ownerProfile(r.data.user.id);if(!p||p.role!=="owner"){await cl.auth.signOut({scope:"local"});throw errc("not_owner")}
-      sess={role:"owner",name:p.name||"เจ้าของ"};return sess},
+      const p=await ownerInfo();if(!p){await cl.auth.signOut({scope:"local"});throw errc("not_owner")}
+      sess={role:"owner",name:p.name,main:p.main};return sess},
     async logout(){if(staff()){try{await cl.rpc("bar_logout",{p_token:sess.token})}catch(e){}try{localStorage.removeItem(SK)}catch(e){}}
       else{try{await cl.auth.signOut({scope:"local"})}catch(e){}}sess=null},
     async loadDay(day){
@@ -476,12 +480,12 @@ async function showLogin(){
     if(L.name){h+='<div class="muted" style="text-align:center;font-size:14px">ใส่ PIN 4 หลัก</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<L.pin.length?"on":"")+'"></i>').join("")+'</div><div class="pad">'+
       [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":'<button data-k="'+k+'"'+(L.busy?" disabled":"")+">"+k+"</button>").join("")+"</div>"}
   }else{
-    h+='<div class="muted" style="font-size:14px">'+(L.reg?"สมัครบัญชีเจ้าของร้านใหม่ ตั้งรหัสผ่านของคุณเอง แล้วใส่รหัสเจ้าของร้าน":"ใช้อีเมลและรหัสผ่านเดียวกับบัญชีเจ้าของร้าน")+'</div>'+
+    h+='<div class="muted" style="font-size:14px">'+(L.reg?"สมัครผู้ดูแลสต็อก (เข้าได้เฉพาะแอพสต็อก) ตั้งรหัสผ่านของคุณเอง แล้วใส่รหัสผู้ดูแลสต็อก":"เจ้าของร้านและผู้ดูแลสต็อก เข้าด้วยอีเมลและรหัสผ่าน")+'</div>'+
       '<input class="inp" id="lg-email" type="email" placeholder="อีเมล" autocomplete="username" value="'+esc(L.email)+'">'+
       '<input class="inp" id="lg-pw" type="password" placeholder="'+(L.reg?"ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)":"รหัสผ่าน")+'" autocomplete="'+(L.reg?"new-password":"current-password")+'" value="'+esc(L.pw)+'">'+
-      (L.reg?'<input class="inp" id="lg-code" type="text" placeholder="รหัสเจ้าของร้าน" autocomplete="off" autocapitalize="characters" value="'+esc(L.code)+'"><div class="muted" style="font-size:13px">รหัสเจ้าของร้านดูได้จากเว็บสมุดจ่ายรายวัน: เจ้าของเดิมกดรูปฟันเฟือง · บัญชีนี้จะใช้เข้าเว็บนั้นในฐานะเจ้าของได้ด้วย</div>':"")+
+      (L.reg?'<input class="inp" id="lg-code" type="text" placeholder="รหัสผู้ดูแลสต็อก" autocomplete="off" autocapitalize="characters" value="'+esc(L.code)+'"><div class="muted" style="font-size:13px">ขอรหัสนี้จากเจ้าของร้าน (ดูได้ในแอพนี้ เมนู “พนักงาน”) · บัญชีนี้ใช้ได้เฉพาะแอพสต็อก</div>':"")+
       '<button class="btn primary block" id="lg-go"'+(L.busy?" disabled":"")+">"+(L.busy?"กำลังเข้า…":L.reg?"ลงทะเบียนและเข้าใช้งาน":"เข้าสู่ระบบ")+"</button>"+
-      '<button class="btn sm" id="lg-reg" style="justify-self:center">'+(L.reg?"กลับไปเข้าสู่ระบบ":"ลงทะเบียนเจ้าของร้าน (ครั้งแรก)")+"</button>";
+      '<button class="btn sm" id="lg-reg" style="justify-self:center">'+(L.reg?"กลับไปเข้าสู่ระบบ":"ลงทะเบียนผู้ดูแลสต็อก (ครั้งแรก)")+"</button>";
   }
   if(L.msg)h+='<div class="banner bad" style="margin:0">'+esc(L.msg)+"</div>";
   if(DEMO)h+='<div class="banner warn" style="margin:0">ลองใช้: ลูกน้อง “น้องเอ” PIN 1111 · เจ้าของ ใส่อะไรก็ได้</div>';
@@ -494,12 +498,12 @@ async function showLogin(){
 async function staffGo(){const L=S.login;L.busy=true;L.msg="";showLogin();
   try{S.sess=await API.loginStaff(L.name,L.pin);L.busy=false;L.pin="";startApp()}catch(e){L.busy=false;L.pin="";L.msg=msg(e);showLogin()}}
 async function ownerGo(){const L=S.login;if(L.busy)return;
-  const bad=!L.email||!L.pw?"ใส่อีเมลและรหัสผ่าน":L.reg&&L.pw.length<6?"รหัสผ่านอย่างน้อย 6 ตัว":L.reg&&!L.code.trim()?"ใส่รหัสเจ้าของร้านก่อน":"";
+  const bad=!L.email||!L.pw?"ใส่อีเมลและรหัสผ่าน":L.reg&&L.pw.length<6?"รหัสผ่านอย่างน้อย 6 ตัว":L.reg&&!L.code.trim()?"ใส่รหัสผู้ดูแลสต็อกก่อน":"";
   if(bad){L.msg=bad;return showLogin()}L.busy=true;L.msg="";showLogin();
   try{const email=L.email.trim().toLowerCase();S.sess=L.reg?await API.registerOwner(email,L.pw,L.code.trim()):await API.loginOwner(email,L.pw);L.busy=false;L.pw="";L.code="";L.reg=false;startApp()}catch(e){L.busy=false;L.msg=msg(e);showLogin()}}
 
 function startApp(){
-  $("#who").textContent=(S.sess.role==="owner"?"เจ้าของ · ":"ผู้ตรวจ · ")+S.sess.name;$("#logout").hidden=false;setSync();
+  $("#who").textContent=(S.sess.role!=="owner"?"ผู้ตรวจ · ":S.sess.main?"":"ผู้ดูแลสต็อก · ")+S.sess.name;S.code=null;$("#logout").hidden=false;setSync();
   S.tab=S.sess.role==="owner"?"sum":"count";S.day=bizDay();
   load();
 }
@@ -769,7 +773,10 @@ function vStaff(){
   else if(!S.staffList.length)h+='<div class="muted">ยังไม่มีพนักงาน</div>';
   else h+=S.staffList.map(s=>'<div class="strow" data-sid="'+s.id+'"><div class="nm" style="flex:1'+(s.active?"":";opacity:.5")+'">'+esc(s.name)+(s.active?"":" (ปิดแล้ว)")+'</div><button class="btn sm" data-pin>ตั้ง PIN ใหม่</button><button class="btn sm" data-sact>'+(s.active?"ปิด":"เปิด")+"</button></div>"+
     (S.pinFor===s.id?'<div class="strow" data-sid="'+s.id+'" style="border-top:0;padding-top:0"><input class="inp" id="pin-new" inputmode="numeric" maxlength="4" placeholder="PIN ใหม่ 4 หลัก" style="flex:1"><button class="btn sm primary" data-pinsave>บันทึก</button><button class="btn sm" data-pincancel>ยกเลิก</button></div>':"")).join("");
-  return h+"</div>";
+  h+="</div>";
+  if(S.sess.main)h+='<div class="panel"><h3>ผู้ดูแลสต็อกอีกคน</h3><div class="muted" style="font-size:14px;margin-bottom:8px">ให้คนนั้นกด “เจ้าของร้าน” → “ลงทะเบียนผู้ดูแลสต็อก” แล้วใส่รหัสนี้ · ทำได้ทุกอย่างในแอพสต็อก แต่เข้าแอพรายจ่ายไม่ได้</div>'+
+    (S.code?'<div class="code num">'+esc(S.code)+'</div><button class="btn sm" data-code="new">สร้างรหัสใหม่ (รหัสเดิมจะใช้ไม่ได้)</button>':'<button class="btn" data-code="show">ดูรหัสผู้ดูแลสต็อก</button>')+"</div>";
+  return h;
 }
 
 /* ===== บันทึก ===== */
@@ -846,6 +853,7 @@ document.addEventListener("click",async e=>{
     try{const it=await API.saveItem({cat,name:"สินค้าใหม่",per:12,unit:"ขวด",pack:"ลัง",sort:mx+1,active:true});S.items.push(it);render();
       const inp=document.querySelector('.irow[data-id="'+it.id+'"] input');if(inp){inp.focus();inp.select()}}catch(er){toast(msg(er))}return}
   /* พนักงาน */
+  if(t.dataset.code){try{S.code=await API.ownerCode(t.dataset.code==="new");if(t.dataset.code==="new")toast("สร้างรหัสใหม่แล้ว")}catch(er){toast(msg(er))}return render()}
   if(t.id==="ns-add"){const n=$("#ns-name").value.trim(),p=$("#ns-pin").value.trim();if(!n)return toast("ใส่ชื่อก่อน");if(!/^\d{4}$/.test(p))return toast(MSG.bad_pin);
     try{await API.setStaff(null,n,p,true);toast("เพิ่ม "+n+" แล้ว");S.staffList=null;render()}catch(er){toast(msg(er))}return}
   const sr=t.closest(".strow");
