@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ตัวอย่างหน้านับสต็อก</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--surface-2:#EEF1F5;--line:#DCE1E8;--ink:#141A22;--muted:#5D6776;--top:#16202E;--beer:#1E4FA8;
+--crate:#9A5B00;--crate-soft:#FFF1D6;--crate-line:#E9B95A;--bottle:#0B7285;--bottle-soft:#DDF6F8;--bottle-line:#6CC9D6;
+--good:#167A3E;--good-soft:#DDF3E5;--bad:#C81E1E;--bad-soft:#FDE2E2;--warn:#C2410C;--warn-soft:#FFEDD5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",-apple-system,"Thonburi",sans-serif;font-size:17px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+.sw{background:#F2B25C;color:#2a1a00;padding:6px 10px;text-align:center;font-size:13px;font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;background:var(--top)}
+.tabs button{border:0;border-radius:10px;padding:9px;font-weight:700;font-size:15px;background:rgba(255,255,255,.14);color:#fff}
+.tabs button[aria-pressed="true"]{background:#fff;color:var(--top)}
+.wrap{max-width:480px;margin:0 auto}
+
+/* ใช้ร่วมกัน */
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:3px solid;border-radius:16px;padding:6px 8px;text-align:center;min-width:0;cursor:pointer;position:relative}
+.box.c{background:var(--crate-soft);border-color:var(--crate-line);color:var(--crate)}
+.box.b{background:var(--bottle-soft);border-color:var(--bottle-line);color:var(--bottle)}
+.box .lab{font-weight:700;font-size:15px}
+.box .val{display:block;width:100%;background:var(--surface);color:var(--ink);border:0;border-radius:12px;font-size:38px;font-weight:700;text-align:center;line-height:1.35;min-height:52px;margin-top:4px}
+.box.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--surface-2);border-radius:12px;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--muted);text-align:right;padding:3px 10px}th.c{color:var(--crate)}th.b{color:var(--bottle)}
+td{text-align:right;padding:3px 10px;font-size:18px;font-weight:600;border-top:1px solid var(--line)}
+td:first-child{text-align:left;font-size:15px;color:var(--muted)}
+td.c{color:var(--crate)}td.b{color:var(--bottle)}
+tr.u td{font-size:22px;font-weight:700;border-top:2px solid var(--ink)}tr.u td:first-child{color:var(--ink);font-size:16px}
+.neg table{background:var(--bad-soft)}
+.msg{min-height:22px;text-align:center;font-size:14px;font-weight:700;color:var(--bad)}
+.extra{display:flex;gap:6px}.extra button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 2px;font-size:13px;font-weight:600}
+.extra button.has{border-color:var(--ink)}
+.go{border:0;background:var(--top);color:#fff;border-radius:14px;font-weight:700;font-size:19px;padding:14px;width:100%}
+.ghost{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-weight:600;font-size:14px}
+.pk{font-size:15px;color:var(--muted);font-weight:600}.pk .c{color:var(--crate)}.pk .b{color:var(--bottle)}
+
+/* แบบ A */
+#A{height:calc(100dvh - 92px);min-height:560px;display:flex;flex-direction:column;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);gap:6px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}
+.name{text-align:center;font-size:32px;font-weight:700;line-height:1.15}
+.center{text-align:center}
+.pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px;min-height:176px}
+.pad button{border:1px solid var(--line);background:var(--surface);border-radius:14px;font-size:26px;font-weight:700;min-height:40px}
+.pad button:active{background:var(--surface-2)}
+.pad .zero{font-size:17px}
+
+/* แบบ B */
+#B{padding:10px 12px 50vh}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;scroll-margin-top:10px}
+.card.act{border-color:var(--ink)}.card.done{border-left:8px solid var(--good)}
+.card .name{text-align:left;font-size:28px}
+.card>*+*{margin-top:8px}
+.row{display:flex;gap:8px}
+
+.sum{background:var(--surface);border-radius:16px;padding:14px;margin:12px}
+.sum h2{margin:0 0 8px;font-size:22px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.li b{font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sw">หน้าตัวอย่าง ข้อมูลสมมุติ ไม่บันทึกลงระบบ</div>
+<div class="tabs"><button data-mode="A" aria-pressed="true">แบบ A · ทีละรายการ</button><button data-mode="B" aria-pressed="false">แบบ B · รายการยาว</button></div>
+<div id="view"></div>
+</div>
+<script>
+(()=>{
+const P=[{n:"สิงห์",per:12,s:61},{n:"ลีโอ",per:12,s:41},{n:"คาราบาว.ตะวันแดง",per:12,s:38},{n:"น้ำเปล่า ใหญ่",per:6,s:27},{n:"โซดา",per:24,s:96}];
+let mode="A",st;
+const fresh=()=>({i:0,f:"wh",type:true,msg:"",skip:{},v:P.map(()=>({wh:"",front:""})),ex:P.map(()=>({}))});
+st=fresh();
+const view=document.getElementById("view");
+const has=i=>st.v[i].wh!==""&&st.v[i].front!=="";
+const total=i=>+st.v[i].wh*P[i].per+ +st.v[i].front;
+const split=(n,per)=>{const s=n<0?-1:1,a=Math.abs(n);return[s*Math.floor(a/per),s*(a%per)]};
+function used(i){if(!has(i))return null;return P[i].s+(+st.ex[i].recv||0)-total(i)}
+function table(i){
+  const p=P[i],y=split(p.s,p.per),u=used(i),us=u==null?null:split(u,p.per),v=st.v[i],r=+st.ex[i].recv||0,d=x=>x===""||x==null?"–":x;
+  const row=(c,l,a,b,t)=>`<tr class="${c}"><td>${l}</td><td class="c">${a}</td><td class="b">${b}</td><td>${t}</td></tr>`;
+  return `<div class="${u<0?"neg":""}"><table><tr><th></th><th class="c">ลัง</th><th class="b">ขวด</th><th>รวม (ขวด)</th></tr>${row("","สต็อก",y[0],y[1],p.s)}${r?row("","รับเข้า","+"+split(r,p.per)[0],"+"+split(r,p.per)[1],"+"+r):""}${row("","วันนี้",d(v.wh),d(v.front),has(i)?total(i):"–")}${row("u","ใช้ไป",us?us[0]:"–",us?us[1]:"–",u==null?"–":u)}</table></div>`;
+}
+const pk=i=>`<div class="pk">1 <span class="c">ลัง</span> = ${P[i].per} <span class="b">ขวด</span></div>`;
+function extras(i){
+  const e=st.ex[i];
+  return `<div class="extra">${[["recv","รับเข้า"],["use","ร้านใช้"],["note","หมายเหตุ"]].map(([k,l])=>`<button data-ex="${k}" data-i="${i}" class="${e[k]?"has":""}">${e[k]?l+": "+esc(e[k]):"+ "+l}</button>`).join("")}</div>`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function summary(){
+  const left=P.map((p,i)=>i).filter(i=>!has(i));
+  return `<div class="sum"><h2>${left.length?"ยังไม่นับ "+left.length+" รายการ":"นับครบแล้ว ตรวจก่อนส่ง"}</h2>${P.map((p,i)=>`<div class="li"><span><b>${p.n}</b><br><span class="pk">${has(i)?st.v[i].wh+" ลัง "+st.v[i].front+" ขวด":"ยังไม่นับ"}</span></span><button class="ghost" data-edit="${i}">${has(i)?"แก้":"นับ"}</button></div>`).join("")}<p><button class="go" data-a="send"${left.length?' style="opacity:.45"':""}>ส่งยอด</button></p><div class="msg">${st.msg}</div><p class="center"><button class="ghost" data-a="reset">เริ่มลองใหม่</button></p></div>`;
+}
+const nextLabel=()=>st.f==="wh"?"ถัดไป: หน้าร้าน →":"ถัดไป: สินค้าตัวต่อไป →";
+function boxA(f,l,c){return `<div class="box ${c}${st.f===f?" on":""}" data-box="${f}"><div class="lab">${l}</div><span class="val">${st.v[st.i][f]===""?"–":st.v[st.i][f]}</span></div>`}
+function drawA(){
+  if(st.i>=P.length){view.innerHTML=summary();return}
+  const i=st.i,done=P.filter((p,k)=>has(k)).length;
+  view.innerHTML=`<div id="A"><div class="head"><button class="ghost" data-a="prev"${i?"":' style="visibility:hidden"'}>‹ ย้อน</button><b>${i+1} / ${P.length}</b><button class="ghost" data-a="skip">ข้ามก่อน</button></div>
+  <div class="bar"><i style="width:${done/P.length*100}%"></i></div><div class="name">${P[i].n}</div><div class="center">${pk(i)}</div>
+  <div class="cnt">${boxA("wh","โกดัง (ลัง)","c")}${boxA("front","หน้าร้าน (ขวด)","b")}</div>${table(i)}<div class="msg">${st.msg||(used(i)<0?"ใช้ไปติดลบ: นับผิด หรือลืมใส่รับเข้า?":"")}</div>${extras(i)}
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,"หมด (0)",0,"⌫"].map(k=>`<button data-k="${k}" class="${String(k).length>2?"zero":""}">${k}</button>`).join("")}</div>
+  <button class="go" data-a="next">${nextLabel()}</button></div>`;
+}
+function drawB(){
+  view.innerHTML=`<div id="B">${P.map((p,i)=>`<div class="card${i===st.i?" act":""}${has(i)?" done":""}" data-card="${i}"><div class="name">${p.n}</div>${pk(i)}<div class="cnt">${[["wh","โกดัง (ลัง)","c"],["front","หน้าร้าน (ขวด)","b"]].map(([f,l,c])=>`<label class="box ${c}"><span class="lab">${l}</span><input class="val" id="in-${i}-${f}" data-in="${f}" data-i="${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" placeholder="–" value="${st.v[i][f]}"></label>`).join("")}</div><div data-tb>${table(i)}</div>${extras(i)}<div class="msg" data-msg></div><div class="row"><button class="ghost" data-skipb="${i}">ข้ามก่อน</button><button class="go" data-nextb="${i}">ถัดไป ↓</button></div></div>`).join("")}${summary()}</div>`;
+}
+const draw=()=>mode==="A"?drawA():drawB();
+
+/* แบบ A */
+function advance(){st.i++;while(st.i<P.length&&has(st.i))st.i++;st.f="wh";st.type=true}
+function nextA(){
+  const v=st.v[st.i];
+  if(v[st.f]===""){st.msg="ใส่ตัวเลขก่อน ถ้าของหมดกด “หมด (0)”";return}
+  if(st.f==="wh"){st.f="front";st.type=true;return}
+  if(v.wh===""){st.f="wh";st.type=true;st.msg="ยังไม่ได้ใส่โกดัง";return}
+  advance();
+}
+function key(k){
+  if(st.i>=P.length)return;const v=st.v[st.i];st.msg="";
+  if(k==="⌫"){v[st.f]=v[st.f].slice(0,-1);st.type=false}
+  else if(k.startsWith("หมด")){v[st.f]="0";st.type=true}
+  else{v[st.f]=st.type?k:String(+(v[st.f]+k)).slice(0,3);st.type=false}
+}
+/* แบบ B */
+function focusB(i,f){const el=document.getElementById(`in-${i}-${f}`);if(el){el.focus({preventScroll:true});el.select()}}
+function goB(i){
+  st.i=i;document.querySelectorAll("[data-card]").forEach(c=>c.classList.toggle("act",+c.dataset.card===i));
+  const c=document.querySelector(`[data-card="${i}"]`);
+  if(c){focusB(i,"wh");c.scrollIntoView({behavior:"smooth",block:"start"})}
+  else{document.activeElement.blur();document.querySelector(".sum").scrollIntoView({behavior:"smooth"})}
+}
+function nextB(i){
+  const v=st.v[i],m=document.querySelector(`[data-card="${i}"] [data-msg]`),miss=v.wh===""?"wh":v.front===""?"front":null;
+  if(miss){m.textContent="ใส่ตัวเลขให้ครบก่อน ถ้าของหมดใส่ 0";return focusB(i,miss)}
+  m.textContent="";let n=i+1;while(n<P.length&&has(n))n++;goB(n);
+}
+function refreshSum(){const s=document.querySelector("#B .sum");if(s)s.outerHTML=summary()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-mode],[data-a],[data-k],[data-box],[data-ex],[data-edit],[data-nextb],[data-skipb]");if(!t)return;const d=t.dataset;
+  if(d.mode){mode=d.mode;st=fresh();document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));window.scrollTo(0,0);return draw()}
+  if(d.nextb!=null)return nextB(+d.nextb);
+  if(d.skipb!=null)return goB(+d.skipb+1);
+  if(d.edit!=null){st.msg="";if(mode==="B")return goB(+d.edit);st.i=+d.edit;st.f="wh";st.type=true;return draw()}
+  if(d.ex){const i=+d.i,e=st.ex[i];
+    /* ตัวอย่างเท่านั้น: กดแล้วใส่ค่าสมมุติ กดอีกทีเอาออก */
+    e[d.ex]=e[d.ex]?"":d.ex==="recv"?String(P[i].per):d.ex==="use"?"1":"แตก 1 ขวด";
+    if(mode==="A")return draw();
+    const c=document.querySelector(`[data-card="${i}"]`);c.querySelector(".extra").outerHTML=extras(i);c.querySelector("[data-tb]").innerHTML=table(i);return}
+  if(d.a==="reset"){st=fresh();window.scrollTo(0,0);return draw()}
+  if(d.a==="send"){const left=P.some((p,i)=>!has(i));st.msg=left?"ยังนับไม่ครบ กด “นับ” ที่รายการที่เหลือ":"ตัวอย่าง: ส่งยอดแล้ว ✓";return mode==="A"?draw():refreshSum()}
+  if(d.box){st.f=d.box;st.type=true;st.msg=""}
+  if(d.k!=null)key(d.k);
+  if(d.a==="next"){st.msg="";nextA()}
+  if(d.a==="skip"){st.msg="";st.i++;st.f="wh";st.type=true}
+  if(d.a==="prev"&&st.i>0){st.msg="";st.i--;st.f="wh";st.type=true}
+  draw();
+});
+/* แป้นพิมพ์ไทย (เกษมณี) แถวบน → ตัวเลข และเลขไทย → อารบิก */
+const TH={"ๅ":"1","/":"2","-":"3","ภ":"4","ถ":"5","ุ":"6","ึ":"7","ค":"8","ต":"9","จ":"0"};
+const digits=s=>[...s].map(c=>TH[c]||("๐๑๒๓๔๕๖๗๘๙".includes(c)?String("๐๑๒๓๔๕๖๗๘๙".indexOf(c)):c)).join("").replace(/\D/g,"").slice(0,3);
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset.in)return;const i=+t.dataset.i;t.value=digits(t.value);st.v[i][t.dataset.in]=t.value;
+  const c=t.closest("[data-card]");c.querySelector("[data-tb]").innerHTML=table(i);c.classList.toggle("done",has(i));c.querySelector("[data-msg]").textContent=used(i)<0?"ใช้ไปติดลบ: นับผิด หรือลืมใส่รับเข้า?":"";refreshSum()});
+document.addEventListener("keydown",e=>{
+  if(mode==="B"){if(e.key==="Enter"&&e.target.dataset.in){const i=+e.target.dataset.i;e.preventDefault();e.target.dataset.in==="wh"?focusB(i,"front"):nextB(i)}return}
+  const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code);
+  if(m){key(m[1]);draw();e.preventDefault()}
+  else if(e.key==="Backspace"){key("⌫");draw();e.preventDefault()}
+  else if(e.key==="Enter"&&st.i<P.length){e.preventDefault();st.msg="";nextA();draw()}
+});
+draw();
+})();
+</script>
+</body>
+</html>
