@@ -391,7 +391,7 @@ const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อ�
   bad_code:"รหัสผู้ดูแลสต็อกไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
   not_owner:"บัญชีนี้ไม่มีสิทธิ์เจ้าของในแอพสต็อก",not_setup:"ระบบบันทึกมีปัญหา ถ่ายรูปหน้าจอแล้วแจ้งเจ้าของร้าน",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
   bad_name:"พิมพ์ชื่อของคุณ 2–30 ตัวอักษร",name_taken:"ชื่อนี้เป็นพนักงานประจำ ให้กดชื่อนั้นแล้วใส่ PIN ของตัวเอง ถ้าเป็นคนละคน ให้พิมพ์ชื่อเล่นหรือนามสกุลเพิ่ม",
-  bad_shop:"รหัสร้านไม่ถูกต้อง",bad_shop_pin:"รหัสร้านต้องเป็นตัวเลข 6 หลัก",
+  bad_shop:"รหัสร้านไม่ถูกต้อง",guest_off:"ยังใช้ไม่ได้ ให้เจ้าของร้านตั้ง “รหัสร้าน” ก่อน (เข้าแบบเจ้าของร้าน → เมนู “พนักงาน”)",bad_shop_pin:"รหัสร้านต้องเป็นตัวเลข 6 หลัก",
   day_closed:"วันนี้แก้ไม่ได้แล้ว (ลูกน้องแก้ได้แค่วันนี้กับเมื่อวาน)",bad_pin:"PIN ต้องเป็นตัวเลข 4 หลัก",dup:"มีชื่อนี้แล้ว"};
 const msg=e=>MSG[e&&e.code]||("เกิดข้อผิดพลาด: "+((e&&e.message)||""));
 
@@ -596,7 +596,7 @@ async function showLogin(){
   if(st){
     h+='<div><div class="muted" style="font-size:14px;margin-bottom:8px">เลือกชื่อของคุณ</div><div class="names">'+
       (L.names.length?L.names.map(n=>'<button data-name="'+esc(n)+'" aria-pressed="'+(!L.guest&&L.name===n)+'">'+esc(n)+"</button>").join(""):'<span class="muted" style="font-size:14px">ยังไม่มีรายชื่อ ให้เจ้าของเพิ่มชื่อในเมนู “พนักงาน”</span>')+"</div></div>";
-    if(L.gopen)h+='<button class="btn block guestbtn" data-guest aria-pressed="'+L.guest+'">คนอื่น (มาแทน) · พิมพ์ชื่อเอง</button>';
+    h+='<button class="btn block guestbtn" data-guest aria-pressed="'+L.guest+'">คนอื่น (มาแทน) · พิมพ์ชื่อเอง</button>';
     if(L.guest)h+='<input class="inp gname" id="lg-gname" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="พิมพ์ชื่อของคุณ" aria-label="ชื่อของคุณ" value="'+esc(L.gname)+'">';
     if(L.msg)h+='<div class="banner bad" style="margin:0" id="lg-msg">'+esc(L.msg)+"</div>";
     if(L.guest||L.name){const len=L.guest?6:4;
@@ -1124,7 +1124,10 @@ document.addEventListener("click",async e=>{
   const L=S.login;
   if(t.dataset.lt){L.tab=t.dataset.lt;L.msg="";L.pin="";return showLogin()}
   if(t.dataset.name!=null){L.name=t.dataset.name;L.guest=false;L.pin="";L.msg="";return showLogin()}
-  if(t.hasAttribute("data-guest")){L.guest=true;L.name="";L.pin="";L.msg="";showLogin();const g=$("#lg-gname");return g&&g.focus()}
+  if(t.hasAttribute("data-guest")){
+    if(!L.gopen){try{L.gopen=await API.guestOpen()}catch(e){L.msg=msg(e);return showLogin()}   // ถามใหม่ เผื่อเจ้าของเพิ่งตั้งรหัส
+      if(!L.gopen){L.guest=false;L.name="";L.pin="";L.msg=MSG.guest_off;showLogin();const m=$("#lg-msg");return m&&m.scrollIntoView({block:"center"})}}
+    L.guest=true;L.name="";L.pin="";L.msg="";showLogin();const g=$("#lg-gname");return g&&g.focus()}
   if(t.dataset.k!=null){if(L.busy)return;const k=t.dataset.k,len=L.guest?6:4;
     if(L.guest&&L.gname.trim().length<2){L.msg="พิมพ์ชื่อของคุณก่อน แล้วค่อยกดรหัสร้าน";L.pin="";showLogin();const g=$("#lg-gname");return g&&g.focus()}
     if(k==="⌫")L.pin=L.pin.slice(0,-1);else if(L.pin.length<len)L.pin+=k;if(L.pin.length===len)return staffGo();return showLogin()}
