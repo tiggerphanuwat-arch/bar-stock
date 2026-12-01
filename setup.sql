@@ -33,6 +33,9 @@ create table if not exists public.bar_sessions (        -- การล็อก
   staff_id   uuid not null references public.bar_staff(id) on delete cascade,
   expires_at timestamptz not null
 );
+-- คนมาแทน: ไม่มีชื่อในรายชื่อพนักงาน ใช้ชื่อที่พิมพ์เอง (guest_name)
+alter table public.bar_sessions alter column staff_id drop not null;
+alter table public.bar_sessions add column if not exists guest_name text;
 
 create table if not exists public.bar_counts (          -- ยอดนับรายวัน (หน่วยเป็นขวดทั้งหมด ยกเว้น wh)
   day        date not null,
@@ -144,8 +147,10 @@ $$;
 -- ตรวจ token ของลูกน้อง
 create or replace function public.bar_who(p_token text) returns public.bar_staff
 language plpgsql stable security definer set search_path = public as $$
-declare s public.bar_staff;
+declare s public.bar_staff; g text;
 begin
+  select guest_name into g from public.bar_sessions where token = p_token and expires_at > now();
+  if g is not null then s.name := g; s.active := true; return s; end if;
   select st.* into s from public.bar_sessions se join public.bar_staff st on st.id = se.staff_id
    where se.token = p_token and se.expires_at > now() and st.active;
   if not found then raise exception 'bad_token'; end if;
@@ -178,7 +183,7 @@ begin
   update public.bar_staff set fails = 0, locked_until = null where id = s.id;
   delete from public.bar_sessions where expires_at < now();
   t := encode(gen_random_bytes(24), 'hex');
-  insert into public.bar_sessions values (t, s.id, now() + interval '30 days');
+  insert into public.bar_sessions (token, staff_id, expires_at) values (t, s.id, now() + interval '30 days');
   return jsonb_build_object('token', t, 'name', s.name);
 end $$;
 
@@ -267,6 +272,62 @@ grant execute on function public.bar_save(text,date,uuid,int,numeric,int,int) to
 grant execute on function public.bar_submit(text,date)                        to anon, authenticated;
 grant execute on function public.bar_logout(text)                             to anon, authenticated;
 grant execute on function public.bar_set_staff(uuid,text,text,boolean)        to authenticated;
+
+-- ---------- คนมาแทน: พิมพ์ชื่อเอง + รหัสร้าน 6 หลัก ----------
+create table if not exists public.bar_shop (            -- มีได้แถวเดียว · ไม่มีแถว = ปิดการใช้รหัสร้าน
+  id           boolean primary key default true check (id),
+  pin_hash     text not null,
+  fails        int not null default 0,
+  locked_until timestamptz
+);
+alter table public.bar_shop enable row level security;
+revoke all on public.bar_shop from anon, authenticated;   -- อ่านผ่านฟังก์ชันเท่านั้น
+
+create or replace function public.bar_guest_open() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.bar_shop)
+$$;
+
+create or replace function public.bar_guest_login(p_name text, p_pin text) returns jsonb
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare sh public.bar_shop; t text; nm text := trim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+begin
+  if char_length(nm) < 2 or char_length(nm) > 30 or position('(' in nm) > 0 then return jsonb_build_object('error', 'bad_name'); end if;
+  if lower(nm) = 'เจ้าของ' or exists(select 1 from public.bar_staff where active and lower(name) = lower(nm)) then
+    return jsonb_build_object('error', 'name_taken'); end if;
+  select * into sh from public.bar_shop for update;         -- ล็อกแถว กันยิงเดารหัสพร้อมกันหลายคำขอ
+  if not found then return jsonb_build_object('error', 'bad_shop'); end if;
+  if sh.locked_until is not null and sh.locked_until > now() then return jsonb_build_object('error', 'locked'); end if;
+  if p_pin is null or sh.pin_hash <> crypt(p_pin, sh.pin_hash) then
+    update public.bar_shop
+       set fails = case when fails + 1 >= 5 then 0 else fails + 1 end,
+           locked_until = case when fails + 1 >= 5 then now() + interval '15 minutes' else locked_until end
+     where id;
+    return jsonb_build_object('error', 'bad_shop');
+  end if;
+  update public.bar_shop set fails = 0, locked_until = null where id;
+  delete from public.bar_sessions where expires_at < now();
+  nm := nm || ' (มาแทน)';
+  t := encode(gen_random_bytes(24), 'hex');
+  insert into public.bar_sessions (token, staff_id, guest_name, expires_at) values (t, null, nm, now() + interval '18 hours');
+  return jsonb_build_object('token', t, 'name', nm);
+end $$;
+
+-- เจ้าของตั้ง / เปลี่ยน / ปิดรหัสร้าน (p_pin = null คือปิด) · คนมาแทนที่เข้าอยู่จะถูกให้ออกทันที
+create or replace function public.bar_set_shop_pin(p_pin text) returns void
+language plpgsql volatile security definer set search_path = public, extensions as $$
+begin
+  if not public.bar_is_owner() then raise exception 'not_allowed'; end if;
+  if p_pin is not null and p_pin !~ '^\d{6}$' then raise exception 'bad_shop_pin'; end if;
+  delete from public.bar_sessions where guest_name is not null;
+  if p_pin is null then delete from public.bar_shop where id;
+  else insert into public.bar_shop (id, pin_hash) values (true, crypt(p_pin, gen_salt('bf')))
+       on conflict (id) do update set pin_hash = excluded.pin_hash, fails = 0, locked_until = null;
+  end if;
+end $$;
+revoke all on function public.bar_set_shop_pin(text) from public, anon;
+grant execute on function public.bar_guest_open(), public.bar_guest_login(text,text) to anon, authenticated;
+grant execute on function public.bar_set_shop_pin(text) to authenticated;
 
 -- ---------- บันทึกประวัติการแก้ ----------
 -- เก็บเมื่อ: แก้ตัวเลขของวันที่กดส่งยอดแล้ว หรือแก้ตัวเลขเดิมของวันที่ผ่านมาแล้ว (ลบ/แก้ประวัติจากแอพไม่ได้)
