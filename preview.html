@@ -80,13 +80,25 @@ button.fld{width:100%;text-align:left;min-height:0;padding:6px 8px 6px 14px}
 .two .btn{min-height:46px;padding:8px}
 .links{display:flex;justify-content:space-between}
 .links .lnk{padding:6px 4px;font-size:15px}
-@media (max-height:640px){
- body.padon .demo,body.padon .bar,body.padon .cat{display:none}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 10px}
+.mini th,.mini td{padding:3px 4px;font-size:18px;line-height:1.25}
+.mini th{font-size:13px}.mini td:first-child{font-size:16px}
+.mini tr.use td{font-size:21px;color:var(--ink)}.mini tr.use.neg td{color:var(--bad)}
+.mini tr:last-child td{border-bottom:0}
+.negtip{color:var(--bad);font-weight:700;font-size:14px;text-align:center}
+@media (max-height:760px){
+ body.padon .demo,body.padon .bar,body.padon .cat,body.padon .pack{display:none}
  body.padon .top{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}.top button{padding:4px 12px}
  body.padon .name{font-size:26px}
  .fld .lab{font-size:19px}.fld .lab small{font-size:13px}.fld .val{min-height:44px;line-height:40px;font-size:30px}.fld.on .val::after{height:26px}
- .pad .in{grid-auto-rows:44px;gap:5px}body.padon main{padding-bottom:225px;gap:5px}
- .two .btn{min-height:40px;padding:4px}
+ .pad .in{grid-auto-rows:46px;gap:5px}body.padon main{padding-bottom:235px;gap:5px}
+}
+@media (max-height:580px){
+ body.padon .step{font-size:12px}body.padon .name{font-size:22px}
+ button.fld{padding-top:3px;padding-bottom:3px}.fld.on{padding-top:1px;padding-bottom:1px}
+ .fld .lab small{display:none}.fld .val{min-height:36px;line-height:32px;font-size:26px}.fld.on .val::after{height:20px}
+ .mini th,.mini td{padding:1px 4px;font-size:16px}.mini th{font-size:11px}.mini tr.use td{font-size:18px}
+ .pad .in{grid-auto-rows:41px;gap:4px}body.padon main{padding-bottom:210px;gap:4px;padding-top:3px}
 }
 </style>
 </head>
@@ -137,6 +149,17 @@ function vHome(){
   return h;
 }
 const fields=x=>[...(x.per?["wh"]:[]),"front",...(x.showR?[...(x.per?["rc"]:[]),"rb"]:[])];
+function mini(x){
+  const done=counted(x),u=done?used(x):null;
+  const row=(lab,c,b,cls)=>'<tr class="'+(cls||"")+'"><td>'+lab+'</td>'+(x.per?'<td class="c">'+c+'</td>':"")+'<td class="b">'+b+'</td></tr>';
+  const p=split(x,x.prev),n=u!=null&&u>=0?split(x,u):null;
+  let h='<table class="num"><tr><th></th>'+(x.per?'<th class="c">'+esc(x.pack)+'</th>':"")+'<th class="b">'+esc(x.unit)+'</th></tr>'+row("สต็อก",p[0],p[1]);
+  if(recv(x))h+=row("รับเข้า","+"+(+x.rc||0),"+"+(+x.rb||0));
+  h+=row("วันนี้",x.wh===""?"–":x.wh,x.front===""?"–":x.front);
+  if(u!=null&&u<0)h+='<tr class="use neg"><td>ร้านใช้</td><td colspan="2">ติดลบ '+(-u)+" "+esc(x.unit)+' ⚠</td></tr>';
+  else h+=row("ร้านใช้",n?n[0]:"–",n?n[1]:"–","use");
+  return h+'</table>'+(u!=null&&u<0?'<div class="negtip">นับผิด หรือลืมใส่ของรับเข้า?</div>':"");
+}
 function vCount(){
   const x=ITEMS[S.i],l=inCat(x.cat),pos=l.indexOf(x);
   const f=(k,lab,u,cls)=>'<button type="button" class="fld '+cls+(S.f===k?" on":"")+'" data-fld="'+k+'"><span class="lab">'+lab+'<small>นับเป็น'+esc(u)+'</small></span><span class="val num" id="val-'+k+'">'+esc(x[k])+'</span></button>';
@@ -145,7 +168,7 @@ function vCount(){
   if(x.per)h+=f("wh","โกดัง",x.pack,"");
   h+=f("front","หน้าร้าน",x.unit,"b");
   if(x.showR)h+='<b>รับเข้า (ของที่มาส่งเพิ่ม)</b>'+(x.per?f("rc","รับเข้า",x.pack,""):"")+f("rb","รับเข้า",x.unit,"b");
-  h+='<div class="msg" id="msg"></div>';
+  h+='<div class="msg" id="msg"></div><div class="mini" id="mini">'+mini(x)+'</div>';
   if(x.showN)h+='<input class="text" id="note" enterkeyhint="done" placeholder="หมายเหตุ เช่น แถมลูกค้า ขวดแตก" value="'+esc(x.note)+'">';
   if(!x.showR||!x.showN)h+='<div class="two">'+(x.showR?"":'<button class="btn" data-a="recv">+ มีของรับเข้า</button>')+(x.showN?"":'<button class="btn" data-a="note">+ หมายเหตุ</button>')+'</div>';
   h+='<div class="links"><button class="lnk" data-a="prev"'+(S.i&&!S.fix?"":' style="visibility:hidden"')+'>◀ ย้อนกลับ</button><button class="lnk" data-a="list">ดูรายชื่อ</button><button class="lnk" data-a="skip">ข้ามไว้ก่อน</button></div>';
@@ -171,7 +194,7 @@ function press(key){
   const x=ITEMS[S.i],k=S.f;let v=String(x[k]);
   if(key==="del")v=v.slice(0,-1);
   else{if(S.fresh)v="";if(v==="0")v="";if(v.length<4)v+=key}
-  S.fresh=false;x[k]=v;x.ok=false;$("#val-"+k).textContent=v;$("#msg").textContent="";
+  S.fresh=false;x[k]=v;x.ok=false;$("#val-"+k).textContent=v;$("#msg").textContent="";$("#mini").innerHTML=mini(x);
 }
 const BLANK="ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0";
 /* ถัดไป: ช่องโกดัง → ช่องหน้าร้าน → สินค้าตัวต่อไป */
@@ -207,7 +230,7 @@ function vReview(){
   h+='<span class="cat '+x.cat+'">'+CAT[x.cat]+'</span><div class="name">'+esc(x.name)+'</div><div class="card"><table class="num"><tr><th></th>'+(x.per?'<th class="c">'+esc(x.pack)+'</th>':"")+'<th class="b">'+esc(x.unit)+'</th></tr>';
   h+=r("สต็อก",x.prev);
   if(recv(x))h+=tr("รับเข้า","+"+(+x.rc||0),"+"+(+x.rb||0));
-  h+=tr("โกดัง + หน้าร้าน",+x.wh||0,+x.front||0);
+  h+=tr("วันนี้",+x.wh||0,+x.front||0);
   h+=u<0?'<tr class="use neg"><td>ร้านใช้</td><td colspan="2">ติดลบ '+(-u)+" "+esc(x.unit)+"</td></tr>":r("ร้านใช้",u,"use");
   h+='</table>'+(u<0?"":'<div class="step center">รวมร้านใช้ '+u+" "+esc(x.unit)+'</div>')+(u<0?'<div class="warn bad">ร้านใช้ติดลบ: นับผิด หรือลืมใส่ของรับเข้า?</div>':"")+(x.note?'<div class="note"><b>หมายเหตุ:</b> '+esc(x.note)+'</div>':"")+'</div>';
   h+='<button class="btn primary wide" data-a="ok">ถูกต้อง ▶ ตัวต่อไป</button><button class="btn wide" data-a="fix">ไม่ถูก แก้ไข</button>';
