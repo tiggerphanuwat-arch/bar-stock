@@ -340,11 +340,15 @@ body.wpadon .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 64px)}
  .wone .calc th{font-size:11px;padding:0 4px}.wone .calc td{padding:1px 4px;font-size:16px}.wone .calc tr.u td{font-size:18px}
  .wpad .in{grid-auto-rows:41px;gap:4px}body.wpadon main{padding-bottom:210px;padding-top:3px}body.wpadon .wone{gap:4px}
 }
+.homebtn{flex:none;background:#fff;color:#16202E;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+body.wpadon .homebtn{padding:6px 12px}
+@media (max-width:420px){.top:has(.homebtn:not([hidden])) .brand{visibility:hidden}}
 </style>
 </head>
 <body>
 <div class="demo" id="demo" hidden>โหมดตัวอย่าง — ข้อมูลเก็บในเครื่องนี้เท่านั้น ยังไม่ได้ต่อฐานข้อมูลจริง</div>
 <header class="top">
+  <button class="homebtn" id="homebtn" hidden>⌂ หน้าหลัก</button>
   <div class="brand" id="brand">เช็คสต็อกบาร์<small id="who"></small></div>
   <div class="sync" id="sync" hidden><span class="dot"></span><span>บันทึกแล้ว</span></div>
   <button class="tbtn" id="logout" hidden>ออก</button>
@@ -560,7 +564,7 @@ async function boot(){
   startApp();
 }
 async function showLogin(){
-  S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";showPad(false);
+  S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";showPad(false);$("#homebtn").hidden=true;
   const L=S.login;
   if(L.tab==="staff"&&L.names==null){L.names=[];API.names().then(n=>{L.names=n;if(!S.sess)showLogin()}).catch(e=>{L.msg=msg(e);if(!S.sess)showLogin()})}
   const st=L.tab==="staff";
@@ -613,6 +617,8 @@ function render(){
   if(!S.sess)return;
   const own=S.sess.role==="owner";let h="";
   const focus=S.tab==="count"&&S.w.v!=="home";   // ระหว่างนับ/ตรวจ ซ่อนเมนูอื่น
+  // ปุ่มหน้าหลัก: พนักงาน = หน้า 2 ขั้นตอน · เจ้าของ = สรุปของวันนี้
+  $("#homebtn").hidden=!(focus||(own&&(S.tab!=="sum"||S.day!==S.today)));
   if(own&&!focus)h+='<div class="tabs">'+[["sum","สรุป & POS"],["count","นับสต็อก"],["month","รายเดือน"],["items","รายการสินค้า"],["staff","พนักงาน"]].map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+"</button>").join("")+"</div>";
   if(S.err)h+='<div class="banner bad">'+esc(S.err)+"</div>";
   if(S.tab==="items")h+=vItems();
@@ -652,7 +658,7 @@ function wGo(view,id){
   S.w.v=view;if(id!=null)S.w.id=id;
   if(view==="count"){const it=itemById(S.w.id),c=S.counts[it.id]||{};S.w.f=c.wh==null||c.front!=null?"wh":"front";S.w.fresh=true;S.w.msg=""}
   S.guard=Date.now()+450;render();window.scrollTo(0,0);
-  if(view==="home")setTimeout(refresh,0);   // กลับหน้าแรกแล้วค่อยดึงข้อมูลล่าสุด
+  if(view==="home")setTimeout(refresh,0);   // กลับหน้าหลักแล้วค่อยดึงข้อมูลล่าสุด
 }
 function dayBanner(){
   if(S.day===S.today)return"";
@@ -680,7 +686,7 @@ function wCount(){
   ensureRc(it);
   const U=esc(it.unit),P=esc(it.pack),showR=recvOpen(id),showN=!!(c.note||S.noteOpen[id]);
   const f=(k,lab,u,cls)=>'<button type="button" class="wfld '+cls+(S.w.f===k?" on":"")+'" data-wfld="'+k+'"><span class="wlab">'+lab+"<small>นับเป็น"+u+'</small></span><span class="wval num" id="wval-'+k+'">'+esc(fieldVal(id,k))+"</span></button>";
-  let h=dayBanner()+'<div data-id="'+id+'" class="wone"><div class="wrow wstep"><span>'+(S.w.fix?"แก้ไข":"ขั้นที่ 1")+" · ตัวที่ "+(pos+1)+" จาก "+l.length+"</span><span>นับแล้ว <b id=\"wn\">"+n+'</b></span><button class="wlnk" data-w="home">หน้าแรก</button></div><div class="wbar"><i id="wbari" style="width:'+(n/l.length*100)+'%"></i></div>';
+  let h=dayBanner()+'<div data-id="'+id+'" class="wone"><div class="wrow wstep"><span>'+(S.w.fix?"แก้ไข":"ขั้นที่ 1")+" · ตัวที่ "+(pos+1)+" จาก "+l.length+"</span><span>นับแล้ว <b id=\"wn\">"+n+'</b></span></div><div class="wbar"><i id="wbari" style="width:'+(n/l.length*100)+'%"></i></div>';
   h+='<span class="wchip '+it.cat+'">'+catName(it.cat)+'</span><div class="wname">'+esc(it.name)+'</div><div class="wpack">'+(it.per?"1 "+P+" = "+it.per+" "+U:"นับเป็น"+U+"ทั้งหมด")+"</div>";
   h+=f("wh","โกดัง",it.per?P:U,it.per?"":"b")+f("front","หน้าร้าน",U,"b");
   if(showR)h+='<div class="wrow"><b>รับเข้า (ของที่มาส่งเพิ่ม)</b><button class="wcancel" data-w="norecv">✕ ยกเลิก</button></div>'+(it.per?f("rc","รับเข้า",P,""):"")+f("rb","รับเข้า",U,"b");
@@ -740,7 +746,7 @@ function wNextReview(){
 function wReview(){
   const it=itemById(S.w.id),list=actItems().filter(filled),k=list.findIndex(i=>i.id===it.id),c=S.counts[it.id]||{},u=cmp(it);
   const used=u.hasPrev&&u.k.stock!=null?u.k.stock-u.k.total:null;
-  let h=dayBanner()+'<div class="wrow wstep"><span>ขั้นที่ 2 · ตรวจตัวที่ '+(k+1)+" จาก "+list.length+"</span><span>ผ่านแล้ว "+actItems().filter(isOk).length+'</span><button class="wlnk" data-w="home">หน้าแรก</button></div>';
+  let h=dayBanner()+'<div class="wrow wstep"><span>ขั้นที่ 2 · ตรวจตัวที่ '+(k+1)+" จาก "+list.length+"</span><span>ผ่านแล้ว "+actItems().filter(isOk).length+'</span></div>';
   h+='<span class="wchip '+it.cat+'">'+catName(it.cat)+'</span><div class="wname">'+esc(it.name)+'</div><div class="wpack">'+(it.per?"1 "+esc(it.pack)+" = "+it.per+" "+esc(it.unit):"นับเป็น"+esc(it.unit)+"ทั้งหมด")+'</div><div class="wreview'+(used!=null&&used<0?" neg":"")+'">'+calcB(it)+"</div>";
   if(c.note)h+='<div class="notetext"><b>หมายเหตุ:</b> '+esc(c.note)+"</div>";
   h+='<button class="wbtn primary" data-w="ok">ถูกต้อง ▶ ตัวต่อไป</button><button class="wbtn" data-w="fix">ไม่ถูก แก้ไข</button>';
@@ -748,17 +754,17 @@ function wReview(){
   return h;
 }
 function wList(){
-  return'<div class="wrow"><h2 class="wh1">เลือกรายชื่อ</h2><button class="wlnk" data-w="home">หน้าแรก</button></div>'+CATS.map(cat=>'<span class="wchip '+cat.id+'">'+cat.name+"</span>"+
+  return'<div class="wrow"><h2 class="wh1">เลือกรายชื่อ</h2></div>'+CATS.map(cat=>'<span class="wchip '+cat.id+'">'+cat.name+"</span>"+
     catItems(cat.id).map(i=>'<button class="wli" data-witem="'+i.id+'"><span>'+esc(i.name)+"</span>"+(!filled(i)?'<small class="todo">ยังไม่นับ</small>':isOk(i)?"<small>✓ ตรวจแล้ว</small>":"<small>นับแล้ว</small>")+"</button>").join("")).join("");
 }
 function wSend(){
   const all=actItems(),miss=all.filter(i=>!filled(i)),wait=all.filter(i=>filled(i)&&!isOk(i)),sent=S.info&&S.info.done_at;
-  const back='<button class="wbtn" data-w="home">กลับหน้าแรก</button>';
+  const back='<button class="wbtn" data-w="home">กลับหน้าหลัก</button>';
   if(miss.length||wait.length)return dayBanner()+'<div class="wcard"><div class="wh2">ยังส่งไม่ได้</div>'+(miss.length?'<div class="banner warn">ยังกรอกไม่ครบ '+miss.length+" รายการ</div>":"")+(wait.length?'<div class="banner warn">ยังไม่ตรวจ '+wait.length+" รายการ</div>":"")+"</div>"+
     (wait.length?'<button class="wbtn primary" data-w="review">ตรวจต่อ</button>':"")+miss.map(i=>'<button class="wli" data-witem="'+i.id+'"><span>'+esc(i.name)+'</span><small class="todo">แตะเพื่อกรอก</small></button>').join("")+back;
   return dayBanner()+'<div class="wcard wcenter"><div class="wstep">ขั้นสุดท้าย</div><div class="wh2">ตรวจครบ '+all.length+" รายการแล้ว</div><div>ยอดของ "+fmtDay(S.day)+'</div></div><button class="wbtn primary" data-w="send">'+(sent?"ส่งอีกครั้ง":"ส่งให้เจ้าของร้าน")+"</button>"+back;
 }
-function wDone(){return'<div class="wcard wcenter"><div class="wtick">✓</div><div class="wh2">ส่งให้เจ้าของร้านแล้ว</div></div><button class="wbtn" data-w="home">กลับหน้าแรก</button>'}
+function wDone(){return'<div class="wcard wcenter"><div class="wtick">✓</div><div class="wh2">ส่งให้เจ้าของร้านแล้ว</div></div><button class="wbtn" data-w="home">กลับหน้าหลัก</button>'}
 
 function queueNote(id,val){
   saveOk();const day=S.day,key="note"+id,old=pending.get(key);if(old)clearTimeout(old.t);
@@ -1029,6 +1035,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.k!=null){if(L.busy)return;const k=t.dataset.k;if(k==="⌫")L.pin=L.pin.slice(0,-1);else if(L.pin.length<4)L.pin+=k;if(L.pin.length===4)return staffGo();return showLogin()}
   if(t.id==="logout"){await flush();await API.logout();S.staffList=null;L.names=null;L.name="";return showLogin()}
   if(!S.sess||t.dataset.key!=null)return;
+  if(t.id==="homebtn"){if(S.tab==="count"&&S.w.v!=="home")return wAction("home");await flush();S.tab="sum";S.day=S.today;S.filter="all";window.scrollTo(0,0);return load()}
   if(t.dataset.tab){await flush();S.tab=t.dataset.tab;if(t.dataset.tab==="sum"||t.dataset.tab==="count")return load();if(t.dataset.tab==="month"){S.month=S.month||S.day.slice(0,7);render();window.scrollTo(0,0);return loadMonth()}render();return window.scrollTo(0,0)}
   if(t.dataset.day){await flush();S.day=t.dataset.day;return load()}
   if(t.dataset.dshift){await flush();S.day=addDays(S.day,+t.dataset.dshift);if(S.day>S.today)S.day=S.today;return load()}
