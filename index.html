@@ -343,6 +343,8 @@ body.wpadon .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 64px)}
 .homebtn{flex:none;background:#fff;color:#16202E;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 body.wpadon .homebtn{padding:6px 12px}
 @media (max-width:420px){.top:has(.homebtn:not([hidden])) .brand{visibility:hidden}}
+.guestbtn{border:2px dashed var(--muted)}.guestbtn[aria-pressed="true"]{background:var(--accent);color:var(--bg);border:2px solid var(--accent)}
+.inp.gname{font-size:22px;font-weight:700;text-align:center;border-width:2px}
 .report{position:fixed;inset:0;z-index:80;background:#6B7280;display:flex;flex-direction:column}
 .rtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--top);color:#fff}
 .rtop span{flex:1;text-align:center;font-size:13px;opacity:.85}
@@ -388,6 +390,8 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;
 const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าอีเมลนี้ยังไม่เคยสมัคร ให้กด “ลงทะเบียนผู้ดูแลสต็อก (ครั้งแรก)” ด้านล่าง",
   bad_code:"รหัสผู้ดูแลสต็อกไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
   not_owner:"บัญชีนี้ไม่มีสิทธิ์เจ้าของในแอพสต็อก",not_setup:"ระบบบันทึกมีปัญหา ถ่ายรูปหน้าจอแล้วแจ้งเจ้าของร้าน",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
+  bad_name:"พิมพ์ชื่อของคุณ 2–30 ตัวอักษร",name_taken:"ชื่อนี้เป็นพนักงานประจำ ให้กดชื่อนั้นแล้วใส่ PIN ของตัวเอง ถ้าเป็นคนละคน ให้พิมพ์ชื่อเล่นหรือนามสกุลเพิ่ม",
+  bad_shop:"รหัสร้านไม่ถูกต้อง",bad_shop_pin:"รหัสร้านต้องเป็นตัวเลข 6 หลัก",
   day_closed:"วันนี้แก้ไม่ได้แล้ว (ลูกน้องแก้ได้แค่วันนี้กับเมื่อวาน)",bad_pin:"PIN ต้องเป็นตัวเลข 4 หลัก",dup:"มีชื่อนี้แล้ว"};
 const msg=e=>MSG[e&&e.code]||("เกิดข้อผิดพลาด: "+((e&&e.message)||""));
 
@@ -443,6 +447,12 @@ function makeDemo(){
     async registerOwner(){await wait();setS({role:"owner",name:"ผู้ดูแล",main:false});return sess},
     async ownerCode(fresh){if(fresh||!db.code){db.code=Math.random().toString(16).slice(2,14).toUpperCase();save()}return wait(db.code)},
     async loginOwner(){await wait();setS({role:"owner",name:"เจ้าของ",main:true});return sess},
+    async guestOpen(){if(db.shopPin===undefined){db.shopPin="123456";save()}return wait(!!db.shopPin)},
+    async loginGuest(n,p){await wait();const nm=String(n||"").replace(/\s+/g," ").trim();
+      if(nm.length<2||nm.length>30||nm.includes("("))throw errc("bad_name");
+      if(nm==="เจ้าของ"||db.staff.some(x=>x.active&&x.name.toLowerCase()===nm.toLowerCase()))throw errc("name_taken");
+      if(!db.shopPin||p!==db.shopPin)throw errc("bad_shop");setS({role:"staff",name:nm+" (มาแทน)",guest:true});return sess},
+    async setShopPin(p){if(p!=null&&!/^\d{6}$/.test(p))throw errc("bad_shop_pin");db.shopPin=p||"";save();return wait()},
     async logout(){setS(null)},
     async loadDay(day){
       const own=sess.role==="owner";
@@ -479,7 +489,7 @@ function makeSupa(){
   const SK="barstock-staff";let sess=null;
   const code=e=>{const m=((e&&e.message)||"")+" "+((e&&e.code)||"");
     if(/bad_token/.test(m))return"bad_token";if(/day_closed/.test(m))return"day_closed";if(/bad_pin/.test(m))return"bad_pin";
-    if(/duplicate|23505/.test(m))return"dup";if(/not_allowed|42501|row-level/.test(m))return"not_owner";
+    if(/bad_shop_pin/.test(m))return"bad_shop_pin";if(/duplicate|23505/.test(m))return"dup";if(/not_allowed|42501|row-level/.test(m))return"not_owner";
     if(/PGRST202|42P01|42883|Could not find|does not exist|schema cache/.test(m))return"not_setup";
     if(/fetch|network|load failed|timeout/i.test(m))return"offline";return"error"};
   const chk=r=>{if(r.error)throw errc(code(r.error),r.error.message);return r.data};
@@ -494,6 +504,10 @@ function makeSupa(){
     async names(){return chk(await cl.rpc("bar_staff_names"))||[]},
     async loginStaff(n,p){const r=chk(await cl.rpc("bar_login",{p_name:n,p_pin:p}));if(r.error)throw errc(r.error);
       sess={role:"staff",token:r.token,name:r.name};try{localStorage.setItem(SK,JSON.stringify({token:r.token,name:r.name}))}catch(e){}return sess},
+    async guestOpen(){return !!chk(await cl.rpc("bar_guest_open"))},
+    async loginGuest(n,p){const r=chk(await cl.rpc("bar_guest_login",{p_name:n,p_pin:p}));if(r.error)throw errc(r.error);
+      sess={role:"staff",token:r.token,name:r.name};try{localStorage.setItem(SK,JSON.stringify({token:r.token,name:r.name}))}catch(e){}return sess},
+    async setShopPin(p){return chk(await cl.rpc("bar_set_shop_pin",{p_pin:p}))},
     async registerOwner(email,pw,ownerCode){
       const r=await cl.auth.signUp({email,password:pw,options:{data:{kind:"bar_owner",code:ownerCode}}});
       if(r.error){const m=r.error.message||"";throw errc(/already registered|already exists/i.test(m)?"registered":/database error|bar_code/i.test(m)?"bad_code":/password/i.test(m)?"weak_pw":/rate|too many/i.test(m)?"rate":/fetch|network|load failed/i.test(m)?"offline":"error",m)}
@@ -550,7 +564,7 @@ const API=DEMO?makeDemo():makeSupa();
 
 /* ===== สถานะแอพ ===== */
 const S={sess:null,day:bizDay(),today:bizDay(),items:[],counts:{},info:null,prev:null,cat:"beer",q:"",tab:"sum",filter:"all",
-  open:{},noteOpen:{},rc:{},w:{v:"home"},ok:{},seq:0,guard:0,edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
+  open:{},noteOpen:{},rc:{},w:{v:"home"},ok:{},seq:0,guard:0,edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,shopOn:null,login:{tab:"staff",guest:false,gname:"",gopen:null,reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
 const pending=new Map(),failed=new Map();let inflight=0,saveErr=false;   // failed = ยอดที่ยังส่งไม่สำเร็จ จะลองส่งใหม่
 async function send(key,fn){
   inflight++;setSync();
@@ -576,12 +590,17 @@ async function showLogin(){
   S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";showPad(false);$("#homebtn").hidden=true;
   const L=S.login;
   if(L.tab==="staff"&&L.names==null){L.names=[];API.names().then(n=>{L.names=n;if(!S.sess)showLogin()}).catch(e=>{L.msg=msg(e);if(!S.sess)showLogin()})}
+  if(L.tab==="staff"&&L.gopen==null){L.gopen=false;API.guestOpen().then(v=>{L.gopen=v;if(!S.sess&&v)showLogin()}).catch(()=>{})}
   const st=L.tab==="staff";
   let h='<div class="login"><h1>เช็คสต็อกบาร์</h1><div class="seg"><button data-lt="staff" aria-pressed="'+st+'">พนักงานบาร์</button><button data-lt="owner" aria-pressed="'+!st+'">เจ้าของร้าน</button></div>';
   if(st){
     h+='<div><div class="muted" style="font-size:14px;margin-bottom:8px">เลือกชื่อของคุณ</div><div class="names">'+
-      (L.names.length?L.names.map(n=>'<button data-name="'+esc(n)+'" aria-pressed="'+(L.name===n)+'">'+esc(n)+"</button>").join(""):'<span class="muted" style="font-size:14px">ยังไม่มีรายชื่อ ให้เจ้าของเพิ่มชื่อในเมนู “พนักงาน”</span>')+"</div></div>";
-    if(L.name){h+='<div class="muted" style="text-align:center;font-size:14px">ใส่ PIN 4 หลัก</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<L.pin.length?"on":"")+'"></i>').join("")+'</div><div class="pad">'+
+      (L.names.length?L.names.map(n=>'<button data-name="'+esc(n)+'" aria-pressed="'+(!L.guest&&L.name===n)+'">'+esc(n)+"</button>").join(""):'<span class="muted" style="font-size:14px">ยังไม่มีรายชื่อ ให้เจ้าของเพิ่มชื่อในเมนู “พนักงาน”</span>')+"</div></div>";
+    if(L.gopen)h+='<button class="btn block guestbtn" data-guest aria-pressed="'+L.guest+'">คนอื่น (มาแทน) · พิมพ์ชื่อเอง</button>';
+    if(L.guest)h+='<input class="inp gname" id="lg-gname" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="พิมพ์ชื่อของคุณ" aria-label="ชื่อของคุณ" value="'+esc(L.gname)+'">';
+    if(L.msg)h+='<div class="banner bad" style="margin:0" id="lg-msg">'+esc(L.msg)+"</div>";
+    if(L.guest||L.name){const len=L.guest?6:4;
+      h+='<div class="muted" style="text-align:center;font-size:14px">'+(L.guest?"ใส่รหัสร้าน 6 หลัก (ถามเจ้าของร้าน)":"ใส่ PIN 4 หลัก")+'</div><div class="dots">'+Array.from({length:len},(_,i)=>'<i class="'+(i<L.pin.length?"on":"")+'"></i>').join("")+'</div><div class="pad">'+
       [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":'<button data-k="'+k+'"'+(L.busy?" disabled":"")+">"+k+"</button>").join("")+"</div>"}
   }else{
     h+='<div class="muted" style="font-size:14px">'+(L.reg?"สมัครผู้ดูแลสต็อก (เข้าได้เฉพาะแอพสต็อก) ตั้งรหัสผ่านของคุณเอง แล้วใส่รหัสผู้ดูแลสต็อก":"เจ้าของร้านและผู้ดูแลสต็อก เข้าด้วยอีเมลและรหัสผ่าน")+'</div>'+
@@ -591,16 +610,17 @@ async function showLogin(){
       '<button class="btn primary block" id="lg-go"'+(L.busy?" disabled":"")+">"+(L.busy?"กำลังเข้า…":L.reg?"ลงทะเบียนและเข้าใช้งาน":"เข้าสู่ระบบ")+"</button>"+
       '<button class="btn sm" id="lg-reg" style="justify-self:center">'+(L.reg?"กลับไปเข้าสู่ระบบ":"ลงทะเบียนผู้ดูแลสต็อก (ครั้งแรก)")+"</button>";
   }
-  if(L.msg)h+='<div class="banner bad" style="margin:0">'+esc(L.msg)+"</div>";
-  if(DEMO)h+='<div class="banner warn" style="margin:0">ลองใช้: ลูกน้อง “น้องเอ” PIN 1111 · เจ้าของ ใส่อะไรก็ได้</div>';
+  if(L.msg&&!st)h+='<div class="banner bad" style="margin:0">'+esc(L.msg)+"</div>";
+  if(DEMO)h+='<div class="banner warn" style="margin:0">ลองใช้: ลูกน้อง “น้องเอ” PIN 1111 · คนมาแทน รหัสร้าน 123456 · เจ้าของ ใส่อะไรก็ได้</div>';
   $("#view").innerHTML=h+"</div>";
   const em=$("#lg-email"),pw=$("#lg-pw");
+  const gn=$("#lg-gname");if(gn){gn.oninput=()=>{L.gname=gn.value;L.msg=""};gn.onkeydown=e=>{if(e.key==="Enter")gn.blur()}}
   const cd=$("#lg-code");if(cd){cd.oninput=()=>L.code=cd.value;cd.onkeydown=e=>{if(e.key==="Enter")ownerGo()}}
   const rg=$("#lg-reg");if(rg)rg.onclick=()=>{L.reg=!L.reg;L.msg="";showLogin()};
   if(em){em.oninput=()=>L.email=em.value;pw.oninput=()=>L.pw=pw.value;pw.onkeydown=e=>{if(e.key==="Enter")ownerGo()};$("#lg-go").onclick=ownerGo}
 }
 async function staffGo(){const L=S.login;L.busy=true;L.msg="";showLogin();
-  try{S.sess=await API.loginStaff(L.name,L.pin);L.busy=false;L.pin="";startApp()}catch(e){L.busy=false;L.pin="";L.msg=msg(e);showLogin()}}
+  try{S.sess=L.guest?await API.loginGuest(L.gname,L.pin):await API.loginStaff(L.name,L.pin);L.busy=false;L.pin="";L.guest=false;L.gname="";startApp()}catch(e){L.busy=false;L.pin="";L.msg=msg(e);showLogin()}}
 async function ownerGo(){const L=S.login;if(L.busy)return;
   const bad=!L.email||!L.pw?"ใส่อีเมลและรหัสผ่าน":L.reg&&L.pw.length<6?"รหัสผ่านอย่างน้อย 6 ตัว":L.reg&&!L.code.trim()?"ใส่รหัสผู้ดูแลสต็อกก่อน":"";
   if(bad){L.msg=bad;return showLogin()}L.busy=true;L.msg="";showLogin();
@@ -1059,9 +1079,12 @@ function vItems(){
   return h;
 }
 /* พนักงาน */
-async function loadStaff(){try{S.staffList=await API.staffList()}catch(e){S.staffList=[];toast(msg(e))}if(S.tab==="staff")render()}
+async function loadStaff(){try{S.staffList=await API.staffList()}catch(e){S.staffList=[];toast(msg(e))}try{S.shopOn=await API.guestOpen()}catch(e){S.shopOn=null}if(S.tab==="staff")render()}
 function vStaff(){
   let h='<div class="panel"><h3>เพิ่มพนักงานบาร์</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><input class="inp" id="ns-name" placeholder="ชื่อ เช่น น้องเอ"><input class="inp" id="ns-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN 4 หลัก"></div><button class="btn primary block" id="ns-add" style="margin-top:8px">เพิ่ม</button><div class="muted" style="font-size:12px;margin-top:6px">ลูกน้องเลือกชื่อแล้วกด PIN เพื่อเข้าใช้ · คนละกลุ่มกับพนักงานแอพซัพพลาย</div></div>';
+  h+='<div class="panel"><h3>รหัสร้าน (สำหรับคนมาแทน)</h3><div class="muted" style="font-size:14px;margin-bottom:8px">คนมาแทนพิมพ์ชื่อตัวเองแล้วใส่รหัสนี้ ชื่อจะขึ้นต่อท้ายว่า “(มาแทน)” · เห็นเท่าพนักงานปกติ · ต้องเข้าใหม่ทุก 18 ชั่วโมง</div>'+
+    (S.shopOn==null?'<div class="muted">กำลังตรวจ…</div>':'<div class="banner '+(S.shopOn?"good":"warn")+'">'+(S.shopOn?"เปิดใช้อยู่":"ยังปิดอยู่ ตั้งรหัสก่อนจึงจะใช้ได้")+'</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input class="inp" id="shop-pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="'+(S.shopOn?"รหัสใหม่ 6 หลัก":"ตั้งรหัส 6 หลัก")+'"><button class="btn primary" data-shop="set">บันทึก</button></div>'+
+    (S.shopOn?'<button class="btn sm" data-shop="off" style="margin-top:8px">ปิดการใช้รหัสร้าน</button>':"")+'<div class="muted" style="font-size:12px;margin-top:6px">แอพไม่แสดงรหัสเดิม ถ้าลืมให้ตั้งใหม่ · มีคนลาออกควรเปลี่ยนรหัส · เปลี่ยนแล้วคนมาแทนที่เข้าค้างอยู่จะถูกให้ออก</div>')+"</div>";
   h+='<div class="panel"><h3>รายชื่อ</h3>';
   if(S.staffList==null)h+='<div class="muted">กำลังโหลด…</div>';
   else if(!S.staffList.length)h+='<div class="muted">ยังไม่มีพนักงาน</div>';
@@ -1100,9 +1123,12 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
   const L=S.login;
   if(t.dataset.lt){L.tab=t.dataset.lt;L.msg="";L.pin="";return showLogin()}
-  if(t.dataset.name!=null){L.name=t.dataset.name;L.pin="";L.msg="";return showLogin()}
-  if(t.dataset.k!=null){if(L.busy)return;const k=t.dataset.k;if(k==="⌫")L.pin=L.pin.slice(0,-1);else if(L.pin.length<4)L.pin+=k;if(L.pin.length===4)return staffGo();return showLogin()}
-  if(t.id==="logout"){await flush();await API.logout();S.staffList=null;L.names=null;L.name="";return showLogin()}
+  if(t.dataset.name!=null){L.name=t.dataset.name;L.guest=false;L.pin="";L.msg="";return showLogin()}
+  if(t.hasAttribute("data-guest")){L.guest=true;L.name="";L.pin="";L.msg="";showLogin();const g=$("#lg-gname");return g&&g.focus()}
+  if(t.dataset.k!=null){if(L.busy)return;const k=t.dataset.k,len=L.guest?6:4;
+    if(L.guest&&L.gname.trim().length<2){L.msg="พิมพ์ชื่อของคุณก่อน แล้วค่อยกดรหัสร้าน";L.pin="";showLogin();const g=$("#lg-gname");return g&&g.focus()}
+    if(k==="⌫")L.pin=L.pin.slice(0,-1);else if(L.pin.length<len)L.pin+=k;if(L.pin.length===len)return staffGo();return showLogin()}
+  if(t.id==="logout"){await flush();await API.logout();S.staffList=null;L.names=null;L.name="";L.gopen=null;L.guest=false;L.gname="";L.pin="";return showLogin()}
   if(!S.sess||t.dataset.key!=null)return;
   if(t.id==="homebtn"){if(S.tab==="count"&&S.w.v!=="home")return wAction("home");await flush();S.tab="sum";S.day=S.today;S.filter="all";window.scrollTo(0,0);return load()}
   if(t.dataset.tab){await flush();S.tab=t.dataset.tab;if(t.dataset.tab==="sum"||t.dataset.tab==="count")return load();if(t.dataset.tab==="month"){S.month=S.month||S.day.slice(0,7);render();window.scrollTo(0,0);return loadMonth()}render();return window.scrollTo(0,0)}
@@ -1126,6 +1152,8 @@ document.addEventListener("click",async e=>{
     try{const it=await API.saveItem({cat,name:"สินค้าใหม่",per:12,unit:"ขวด",pack:"ลัง",sort:mx+1,active:true});S.items.push(it);render();
       const inp=document.querySelector('.irow[data-id="'+it.id+'"] input');if(inp){inp.focus();inp.select()}}catch(er){toast(msg(er))}return}
   /* พนักงาน */
+  if(t.dataset.shop){const off=t.dataset.shop==="off",p=off?null:$("#shop-pin").value.trim();if(!off&&!/^\d{6}$/.test(p))return toast(MSG.bad_shop_pin);
+    try{await API.setShopPin(p);S.shopOn=!off;toast(off?"ปิดการใช้รหัสร้านแล้ว":"บันทึกรหัสร้านแล้ว")}catch(er){toast(msg(er))}return render()}
   if(t.dataset.code){try{S.code=await API.ownerCode(t.dataset.code==="new");if(t.dataset.code==="new")toast("สร้างรหัสใหม่แล้ว")}catch(er){toast(msg(er))}return render()}
   if(t.id==="ns-add"){const n=$("#ns-name").value.trim(),p=$("#ns-pin").value.trim();if(!n)return toast("ใส่ชื่อก่อน");if(!/^\d{4}$/.test(p))return toast(MSG.bad_pin);
     try{await API.setStaff(null,n,p,true);toast("เพิ่ม "+n+" แล้ว");S.staffList=null;render()}catch(er){toast(msg(er))}return}
