@@ -100,6 +100,8 @@ button.fld{width:100%;text-align:left;min-height:0;padding:6px 8px 6px 14px}
  .mini th,.mini td{padding:1px 4px;font-size:16px}.mini th{font-size:11px}.mini tr.use td{font-size:18px}
  .pad .in{grid-auto-rows:41px;gap:4px}body.padon main{padding-bottom:210px;gap:4px;padding-top:3px}
 }
+.btn.cancel{min-height:40px;padding:6px 12px;font-size:15px;color:var(--bad);border-color:var(--bad);white-space:nowrap}
+.noterow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 </style>
 </head>
 <body>
@@ -167,9 +169,9 @@ function vCount(){
   h+='<span class="cat '+x.cat+'">'+CAT[x.cat]+'</span><div class="name">'+esc(x.name)+'</div><div class="pack">'+(x.per?"1 "+esc(x.pack)+" = "+x.per+" "+esc(x.unit):"นับเป็น"+esc(x.unit)+"ทั้งหมด")+'</div>';
   if(x.per)h+=f("wh","โกดัง",x.pack,"");
   h+=f("front","หน้าร้าน",x.unit,"b");
-  if(x.showR)h+='<b>รับเข้า (ของที่มาส่งเพิ่ม)</b>'+(x.per?f("rc","รับเข้า",x.pack,""):"")+f("rb","รับเข้า",x.unit,"b");
+  if(x.showR)h+='<div class="row sec"><b>รับเข้า (ของที่มาส่งเพิ่ม)</b><button class="btn cancel" data-a="norecv">✕ ยกเลิก</button></div>'+(x.per?f("rc","รับเข้า",x.pack,""):"")+f("rb","รับเข้า",x.unit,"b");
   h+='<div class="msg" id="msg"></div><div class="mini" id="mini">'+mini(x)+'</div>';
-  if(x.showN)h+='<input class="text" id="note" enterkeyhint="done" placeholder="หมายเหตุ เช่น แถมลูกค้า ขวดแตก" value="'+esc(x.note)+'">';
+  if(x.showN)h+='<div class="noterow"><input class="text" id="note" enterkeyhint="done" placeholder="หมายเหตุ เช่น แถมลูกค้า ขวดแตก" value="'+esc(x.note)+'"><button class="btn cancel" data-a="nonote">✕ ยกเลิก</button></div>';
   if(!x.showR||!x.showN)h+='<div class="two">'+(x.showR?"":'<button class="btn" data-a="recv">+ มีของรับเข้า</button>')+(x.showN?"":'<button class="btn" data-a="note">+ หมายเหตุ</button>')+'</div>';
   h+='<div class="links"><button class="lnk" data-a="prev"'+(S.i&&!S.fix?"":' style="visibility:hidden"')+'>◀ ย้อนกลับ</button><button class="lnk" data-a="list">ดูรายชื่อ</button><button class="lnk" data-a="skip">ข้ามไว้ก่อน</button></div>';
   return h;
@@ -260,6 +262,13 @@ document.addEventListener("click",e=>{
   if(a==="home")return go("home");
   if(a==="next")return next();
   if(a==="recv"){x.showR=true;draw();return select(x.per?"rc":"rb")}
+  if(a==="norecv"||a==="nonote"){
+    const y=window.scrollY;
+    if(a==="norecv"){if(recv(x))x.ok=false;x.rc=x.rb="";x.showR=false}else{x.note="";x.showN=false}
+    draw();window.scrollTo(0,a==="norecv"?0:y);
+    const main=x.per?["wh","front"]:["front"];
+    return select(main.find(k=>x[k]==="")||main[main.length-1]);
+  }
   if(a==="note"){x.showN=true;draw();return $("#note").focus()}
   if(a==="prev")return go("count",S.i-1);
   if(a==="skip"){if(S.fix){S.fix=false;return go("review")}const l=inCat(x.cat),p=l.indexOf(x);return p<l.length-1?go("count",ITEMS.indexOf(l[p+1])):go("home")}
