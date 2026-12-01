@@ -446,7 +446,7 @@ function makeSupa(){
       const counts={},dm={};rows.forEach(r=>{(counts[r.day]=counts[r.day]||{})[r.item_id]=r});days.forEach(d=>dm[d.day]=d);
       return{items,counts,days:dm,edits}},
     async save(day,id,c){
-      if(staff())return chk(await cl.rpc("bar_save",{p_token:sess.token,p_day:day,p_item:id,p_recv:c.recv,p_wh:c.wh,p_front:c.front,p_use:c.shop_use}));
+      if(staff())return chk(await cl.rpc("bar_save",{p_token:sess.token,p_day:day,p_item:id,p_recv:c.recv??null,p_wh:c.wh??null,p_front:c.front??null,p_use:c.shop_use??null}));   // ต้องส่งครบทุกช่อง ช่องว่าง = null
       return chk(await cl.from("bar_counts").upsert({day,item_id:id,recv:c.recv,wh:c.wh,front:c.front,shop_use:c.shop_use,counted_by:sess.name,updated_at:new Date().toISOString()},{onConflict:"day,item_id"}))},
     async saveNote(day,id,note){
       if(staff())return chk(await cl.rpc("bar_note",{p_token:sess.token,p_day:day,p_item:id,p_note:note||""}));
