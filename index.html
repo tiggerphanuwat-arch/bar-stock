@@ -269,6 +269,77 @@ main>.btn.block{margin-bottom:12px}
 .kbar button.go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-size:18px;padding:0 20px}
 body.typing .submitbar{display:none}
 body.typing main{padding-bottom:60vh}
+/* ===== หน้านับแบบทีละสินค้า (ชื่อคลาสขึ้นต้นด้วย w) ===== */
+.wone,.wcard{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+#view>.wcard,#view>.wbtn,#view>.wli,#view>.wrow,#view>.wchip,#view>.wname,#view>.wpack,#view>.wreview,#view>.notetext,#view>.wlnk,#view>.wh1{max-width:520px;margin:0 auto 10px}
+#view>.wcard,#view>.wbtn,#view>.wli,#view>.wrow,#view>.wreview,#view>.wlnk,#view>.wh1,#view>.wname,#view>.wpack,#view>.notetext{display:flex;width:100%}
+#view>.wcard{display:grid}#view>.wreview,#view>.wname,#view>.wpack,#view>.notetext{display:block}
+.wone{max-width:520px;margin:0 auto}
+.wcard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px}
+.wcard.cur{border:3px solid var(--ink)}
+.wcenter{text-align:center}
+.wtick{font-size:56px;color:var(--good);line-height:1}
+.wstep{font-size:14px;color:var(--muted);font-weight:600}
+.wh1{font-size:24px;margin:0;align-items:baseline;gap:8px}.wh1 small{font-size:15px;color:var(--muted);font-weight:500}
+.wh2{font-size:24px;font-weight:700}
+.wyday{background:var(--bad);color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;text-align:center;max-width:520px;margin:0 auto 8px}
+.wbtn{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 16px;font-weight:600;font-size:17px;min-height:50px;width:100%;justify-content:center;align-items:center}
+.wbtn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-size:22px;font-weight:700;min-height:62px}
+.wbtn:disabled{opacity:.4}
+.wcatb{display:flex;justify-content:space-between!important;gap:10px;text-align:left;min-height:60px;border-left:8px solid var(--beer)}
+.wcatb.liquor{border-left-color:var(--liquor)}.wcatb small{color:var(--muted);font-weight:500;white-space:nowrap}
+.wlnk{background:none;border:0;text-decoration:underline;color:var(--muted);padding:6px 4px;font-size:16px;justify-content:center}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wbar{height:8px;background:var(--surface-2);border-radius:9px;overflow:hidden}.wbar i{display:block;height:100%;background:var(--good)}
+.wchip{justify-self:center;display:table;border-radius:99px;padding:1px 12px;font-size:13px;font-weight:700;color:#fff;background:var(--beer)}
+.wchip.liquor{background:var(--liquor)}
+#view>.wchip{display:table}
+.wname{font-size:34px;font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.wpack{text-align:center;color:var(--muted);font-size:15px;margin-top:-6px}
+.wfld{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--crate-line);background:var(--crate-soft);border-radius:16px;padding:6px 8px 6px 14px;scroll-margin:80px}
+.wfld.b{border-color:var(--bottle-line);background:var(--bottle-soft)}
+.wlab{font-size:21px;font-weight:700;color:var(--crate);line-height:1.2}.wfld.b .wlab{color:var(--bottle)}.wlab small{display:block;font-size:14px;font-weight:600}
+.wval{display:block;font-size:34px;font-weight:700;text-align:center;border:2px solid var(--line);background:var(--surface);border-radius:12px;min-height:54px;line-height:50px}
+.wfld.on{border:4px solid var(--ink);padding:4px 6px 4px 12px}
+.wfld.on .wval{border-color:var(--ink)}
+.wfld.on .wval::after{content:"";display:inline-block;width:3px;height:28px;margin-left:3px;vertical-align:-4px;background:var(--ink);animation:wblink 1s steps(1) infinite}
+@keyframes wblink{50%{opacity:0}}
+.wmsg{color:var(--bad);font-weight:700;text-align:center}.wmsg:empty{display:none}
+.wone .calc{margin-top:0;padding:2px 10px}
+.wone .calc th{padding:2px 4px}.wone .calc td{padding:3px 4px;font-size:18px;line-height:1.25}.wone .calc tr.u td{font-size:21px}
+.wreview .calc{margin-top:0}.wreview .calc td{font-size:21px;padding:10px 6px}.wreview .calc tr.u td{font-size:27px;background:var(--good-soft)}
+.wreview.neg .calc tr.u td{background:var(--bad-soft);color:var(--bad)}
+.wtwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.wtwo .wbtn{min-height:46px;padding:8px;font-size:16px}
+.wcancel{border:1px solid var(--bad);color:var(--bad);background:var(--surface);border-radius:12px;min-height:40px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.wnoterow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}.wnoterow .note{margin-top:0}
+.wlinks .wlnk{font-size:15px}
+.wli{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700;font-size:18px}
+.wli span{flex:1}.wli small{color:var(--muted);font-weight:500;font-size:14px}.wli small.todo{color:var(--todo);font-weight:700}
+.wpad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface-2);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.wpad .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr);grid-auto-rows:clamp(46px,7.4vh,62px);gap:6px}
+.wpad button{border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:28px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wpad button:active{background:var(--line)}
+.wpad .del{grid-column:4;grid-row:1;font-size:18px}
+.wpad .nx{grid-column:4;grid-row:2 / span 3;background:var(--accent);color:var(--bg);border-color:var(--accent);font-size:23px;font-weight:700;line-height:1.3}
+.wpad .zero{grid-column:1 / span 3;grid-row:4}
+body.wpadon main{padding-bottom:calc(4 * clamp(46px,7.4vh,62px) + 48px);padding-top:6px}
+body.wpadon .wone{gap:6px}
+body.wpadon .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 64px)}
+@media (max-height:760px){
+ body.wpadon .demo,body.wpadon .wbar,body.wpadon .wchip,body.wpadon .wpack{display:none}
+ body.wpadon .top{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}body.wpadon .top small{display:none}
+ body.wpadon .wname{font-size:26px}body.wpadon .wlnk{padding-top:2px;padding-bottom:2px}
+ .wlab{font-size:19px}.wlab small{font-size:13px}.wval{min-height:44px;line-height:40px;font-size:30px}.wfld.on .wval::after{height:24px}
+ .wpad .in{grid-auto-rows:46px;gap:5px}body.wpadon main{padding-bottom:235px}body.wpadon .wone{gap:5px}
+}
+@media (max-height:580px){
+ body.wpadon .wstep{font-size:12px}body.wpadon .wname{font-size:22px}
+ .wfld{padding-top:3px;padding-bottom:3px}.wfld.on{padding-top:1px;padding-bottom:1px}
+ .wlab small{display:none}.wval{min-height:36px;line-height:32px;font-size:26px}.wfld.on .wval::after{height:20px}
+ .wone .calc th{font-size:11px;padding:0 4px}.wone .calc td{padding:1px 4px;font-size:16px}.wone .calc tr.u td{font-size:18px}
+ .wpad .in{grid-auto-rows:41px;gap:4px}body.wpadon main{padding-bottom:210px;padding-top:3px}body.wpadon .wone{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -303,17 +374,17 @@ const errc=(c,m)=>Object.assign(new Error(m||c),{code:c});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 const MSG={bad_login:"ชื่อหรือ PIN ไม่ถูกต้อง",locked:"ใส่ PIN ผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่",bad_owner:"อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าอีเมลนี้ยังไม่เคยสมัคร ให้กด “ลงทะเบียนผู้ดูแลสต็อก (ครั้งแรก)” ด้านล่าง",
   bad_code:"รหัสผู้ดูแลสต็อกไม่ถูกต้อง",registered:"อีเมลนี้ลงทะเบียนแล้ว กด “กลับไปเข้าสู่ระบบ” แล้วใส่รหัสผ่านเดิม",weak_pw:"รหัสผ่านนี้ใช้ไม่ได้ ใช้อย่างน้อย 6 ตัว และเดายากกว่านี้",rate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
-  not_owner:"บัญชีนี้ไม่มีสิทธิ์เจ้าของในแอพสต็อก",not_setup:"ฐานข้อมูลสต็อกยังไม่ได้ตั้งค่า (ยังไม่ได้รัน setup.sql)",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
+  not_owner:"บัญชีนี้ไม่มีสิทธิ์เจ้าของในแอพสต็อก",not_setup:"ระบบบันทึกมีปัญหา ถ่ายรูปหน้าจอแล้วแจ้งเจ้าของร้าน",offline:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
   day_closed:"วันนี้แก้ไม่ได้แล้ว (ลูกน้องแก้ได้แค่วันนี้กับเมื่อวาน)",bad_pin:"PIN ต้องเป็นตัวเลข 4 หลัก",dup:"มีชื่อนี้แล้ว"};
 const msg=e=>MSG[e&&e.code]||("เกิดข้อผิดพลาด: "+((e&&e.message)||""));
 
-/* คำนวณ (หน่วยขวดทั้งหมด): ยอดสต็อค = เหลือเมื่อวาน + รับเข้า · ผลต่าง = (ยอดสต็อค − นับได้ − ร้านใช้) − POS · บวก = ของขาด */
+/* คำนวณ (หน่วยขวดทั้งหมด): ยอดสต็อค = เหลือเมื่อวาน + รับเข้า · ร้านใช้ = ยอดสต็อค − นับได้ · ผลต่าง = ร้านใช้ − POS · บวก = ของขาด */
 function calc(it,c,prevT){
   c=c||{};const per=it.per||1;
   const counted=c.wh!=null||c.front!=null;
   const total=counted?Math.round(((+c.wh||0)*per+(+c.front||0))*100)/100:null;
   const stock=prevT==null?null:prevT+(+c.recv||0);
-  const used=stock!=null&&total!=null?stock-total-(+c.shop_use||0):null;
+  const used=stock!=null&&total!=null?stock-total:null;   // ร้านใช้
   const diff=used!=null&&c.pos!=null?used-c.pos:null;
   return{per,counted,total,stock,used,diff};
 }
@@ -333,9 +404,9 @@ function makeDemo(){
     db.counts[d2]={};db.counts[d1]={};
     db.items.forEach(it=>{const per=it.per||1,wh=it.per?2+r(4):0,fr=it.per?r(per):5+r(10);
       db.counts[d2][it.id]={wh,front:fr,recv:0,shop_use:0,counted_by:"น้องเอ"};
-      const t0=wh*per+fr,recv=r(5)===0?per:0,sold=Math.min(t0+recv,r(8)),use=r(6)===0?1:0,miss=r(7)===0?1+r(2):0;
-      let left=Math.max(0,t0+recv-sold-use-miss);
-      db.counts[d1][it.id]={recv,wh:it.per?Math.floor(left/per):0,front:it.per?left%per:left,shop_use:use,pos:sold,counted_by:"น้องบี"}});
+      const t0=wh*per+fr,recv=r(5)===0?per:0,sold=Math.min(t0+recv,r(8)),miss=r(7)===0?1+r(2):0;
+      let left=Math.max(0,t0+recv-sold-miss);
+      db.counts[d1][it.id]={recv,wh:it.per?Math.floor(left/per):0,front:it.per?left%per:left,pos:sold,counted_by:"น้องบี"}});
     db.days[d2]={checker:"น้องเอ",done_at:new Date(Date.now()-2*864e5).toISOString()};
     db.days[d1]={checker:"น้องบี",done_at:new Date(Date.now()-864e5).toISOString()};
   }
@@ -368,7 +439,7 @@ function makeDemo(){
       if(pd){prev={day:pd,counts:clone(db.counts[pd])};if(!own)for(const k in prev.counts)delete prev.counts[k].pos}
       return wait({today:bizDay(),items,counts,info:db.days[day]||null,prev,edits:own?clone((db.edits||[]).filter(e=>e.day===day)):[]});
     },
-    async save(day,id,c){if(!canEdit(day))throw errc("day_closed");const m=db.counts[day]=db.counts[day]||{};const old=Object.assign({},m[id]);m[id]=Object.assign(m[id]||{},{recv:c.recv,wh:c.wh,front:c.front,shop_use:c.shop_use,counted_by:sess.name});logEdit(day,id,old,m[id]);save();return wait()},
+    async save(day,id,c){if(!canEdit(day))throw errc("day_closed");const m=db.counts[day]=db.counts[day]||{};const old=Object.assign({},m[id]);m[id]=Object.assign(m[id]||{},{recv:c.recv,wh:c.wh,front:c.front,shop_use:null,counted_by:sess.name});logEdit(day,id,old,m[id]);save();return wait()},
     async saveNote(day,id,note){if(!canEdit(day))throw errc("day_closed");const m=db.counts[day]=db.counts[day]||{};m[id]=Object.assign(m[id]||{},{note});save();return wait()},
     async savePos(day,id,pos){const m=db.counts[day]=db.counts[day]||{};const old=Object.assign({},m[id]);m[id]=Object.assign(m[id]||{},{pos});logEdit(day,id,old,m[id]);save();return wait()},
     async loadMonth(month){const from=month+"-01",to=month+"-31";
@@ -446,8 +517,8 @@ function makeSupa(){
       const counts={},dm={};rows.forEach(r=>{(counts[r.day]=counts[r.day]||{})[r.item_id]=r});days.forEach(d=>dm[d.day]=d);
       return{items,counts,days:dm,edits}},
     async save(day,id,c){
-      if(staff())return chk(await cl.rpc("bar_save",{p_token:sess.token,p_day:day,p_item:id,p_recv:c.recv??null,p_wh:c.wh??null,p_front:c.front??null,p_use:c.shop_use??null}));   // ต้องส่งครบทุกช่อง ช่องว่าง = null
-      return chk(await cl.from("bar_counts").upsert({day,item_id:id,recv:c.recv,wh:c.wh,front:c.front,shop_use:c.shop_use,counted_by:sess.name,updated_at:new Date().toISOString()},{onConflict:"day,item_id"}))},
+      if(staff())return chk(await cl.rpc("bar_save",{p_token:sess.token,p_day:day,p_item:id,p_recv:c.recv??null,p_wh:c.wh??null,p_front:c.front??null,p_use:null}));   // ต้องส่งครบทุกช่อง ช่องว่าง = null
+      return chk(await cl.from("bar_counts").upsert({day,item_id:id,recv:c.recv,wh:c.wh,front:c.front,shop_use:null,counted_by:sess.name,updated_at:new Date().toISOString()},{onConflict:"day,item_id"}))},
     async saveNote(day,id,note){
       if(staff())return chk(await cl.rpc("bar_note",{p_token:sess.token,p_day:day,p_item:id,p_note:note||""}));
       return chk(await cl.from("bar_counts").upsert({day,item_id:id,note},{onConflict:"day,item_id"}))},
@@ -466,7 +537,7 @@ const API=DEMO?makeDemo():makeSupa();
 
 /* ===== สถานะแอพ ===== */
 const S={sess:null,day:bizDay(),today:bizDay(),items:[],counts:{},info:null,prev:null,cat:"beer",q:"",tab:"sum",filter:"all",
-  open:{},noteOpen:{},rc:{},edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
+  open:{},noteOpen:{},rc:{},w:{v:"home"},ok:{},seq:0,guard:0,edits:[],month:null,mdata:null,mbusy:false,loading:false,err:"",staffList:null,login:{tab:"staff",reg:false,code:"",names:null,name:"",pin:"",email:"",pw:"",busy:false,msg:""}};
 const pending=new Map(),failed=new Map();let inflight=0,saveErr=false;   // failed = ยอดที่ยังส่งไม่สำเร็จ จะลองส่งใหม่
 async function send(key,fn){
   inflight++;setSync();
@@ -489,7 +560,7 @@ async function boot(){
   startApp();
 }
 async function showLogin(){
-  S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";
+  S.sess=null;$("#who").textContent="";$("#logout").hidden=true;setSync();$("#sbar").innerHTML="";showPad(false);
   const L=S.login;
   if(L.tab==="staff"&&L.names==null){L.names=[];API.names().then(n=>{L.names=n;if(!S.sess)showLogin()}).catch(e=>{L.msg=msg(e);if(!S.sess)showLogin()})}
   const st=L.tab==="staff";
@@ -528,8 +599,11 @@ function startApp(){
   load();
 }
 async function load(keepScroll){
-  S.loading=true;if(!keepScroll)render();
-  try{const r=await API.loadDay(S.day);S.today=r.today||S.today;S.items=r.items;S.counts=r.counts||{};S.info=r.info;S.prev=r.prev;S.edits=r.edits||[];S.err="";S.rc={}}
+  S.loading=true;if(!keepScroll){S.w={v:"home"};S.open={};S.noteOpen={};render()}
+  const seq=S.seq,day=S.day;
+  try{const r=await API.loadDay(day);
+    if(keepScroll&&(seq!==S.seq||day!==S.day||pending.size||inflight)){S.loading=false;return}   // มีการพิมพ์ระหว่างโหลด ไม่เอาข้อมูลเก่ามาทับ
+    S.today=r.today||S.today;S.items=r.items;S.counts=r.counts||{};S.info=r.info;S.prev=r.prev;S.edits=r.edits||[];S.err="";S.rc={};loadOk()}
   catch(e){if(e.code==="bad_token"){await API.logout();S.login.msg="หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง";return showLogin()}S.err=msg(e)}
   S.loading=false;render();
 }
@@ -538,14 +612,15 @@ async function load(keepScroll){
 function render(){
   if(!S.sess)return;
   const own=S.sess.role==="owner";let h="";
-  if(own)h+='<div class="tabs">'+[["sum","สรุป & POS"],["count","นับสต็อก"],["month","รายเดือน"],["items","รายการสินค้า"],["staff","พนักงาน"]].map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+"</button>").join("")+"</div>";
+  const focus=S.tab==="count"&&S.w.v!=="home";   // ระหว่างนับ/ตรวจ ซ่อนเมนูอื่น
+  if(own&&!focus)h+='<div class="tabs">'+[["sum","สรุป & POS"],["count","นับสต็อก"],["month","รายเดือน"],["items","รายการสินค้า"],["staff","พนักงาน"]].map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+"</button>").join("")+"</div>";
   if(S.err)h+='<div class="banner bad">'+esc(S.err)+"</div>";
   if(S.tab==="items")h+=vItems();
   else if(S.tab==="staff")h+=vStaff();
   else if(S.tab==="month")h+=vMonth();
-  else{h+=vDay();if(S.loading)h+='<div class="empty">กำลังโหลด…</div>';else h+=S.tab==="sum"?vSum():vCount()}
+  else{if(own&&!focus)h+=vDay();if(S.loading)h+='<div class="empty">กำลังโหลด…</div>';else h+=S.tab==="sum"?vSum():vCount()}
   $("#view").innerHTML=h;
-  $("#sbar").innerHTML=(S.tab==="count"&&!S.loading&&S.items.length)?vSubmit():"";
+  showPad(S.tab==="count"&&!S.loading&&S.w.v==="count");
   if(S.tab==="staff"&&S.staffList==null)loadStaff();
 }
 const catItems=c=>S.items.filter(i=>i.cat===c&&i.active!==false);
@@ -558,20 +633,164 @@ function vDay(){
     '<input type="date" id="dpick" value="'+S.day+'" max="'+S.today+'" aria-label="เลือกวัน"></div><button data-dshift="1" aria-label="วันถัดไป"'+(S.day>=S.today?" disabled":"")+">›</button></div></div>";
 }
 
-/* หน้านับ (ลูกน้อง + เจ้าของ) */
-function vCount(){
-  const act=S.items.filter(i=>i.active!==false);
-  const done=act.filter(isDone).length;
-  let h='<div class="prog"><div class="bar"><i style="width:'+(act.length?done/act.length*100:0)+'%"></i></div><span class="num" id="progtxt">นับแล้ว '+done+"/"+act.length+"</span></div>";
-  h+='<div class="cats">'+CATS.map(c=>{const l=catItems(c.id);return'<button class="cat" data-c="'+c.id+'" aria-pressed="'+(S.cat===c.id)+'">'+c.name+'<small class="num" data-cp="'+c.id+'">นับแล้ว '+l.filter(isDone).length+"/"+l.length+"</small></button>"}).join("")+"</div>";
-  h+='<input class="inp search" id="q" type="search" placeholder="ค้นหาสินค้า…" value="'+esc(S.q)+'">';
-  h+='<div class="legend"><span class="c"><i></i>สีส้ม = นับเป็นลัง</span><span class="b"><i></i>สีฟ้า = นับเป็นขวด</span></div>';
-  const q=S.q.trim().toLowerCase();
-  const list=catItems(S.cat).filter(i=>!q||i.name.toLowerCase().includes(q));
-  h+='<div class="list">'+(list.length?list.map(card).join(""):'<div class="empty">ไม่พบสินค้า</div>')+"</div>";
+/* หน้านับ (ลูกน้อง + เจ้าของ): หนึ่งหน้าต่อหนึ่งสินค้า → ตรวจทีละตัว → ส่ง */
+const actItems=()=>CATS.flatMap(c=>catItems(c.id));
+const filled=it=>{const c=S.counts[it.id];return !!c&&c.wh!=null&&c.front!=null};
+const catName=id=>CATS.find(c=>c.id===id).name;
+const itemById=id=>S.items.find(i=>i.id===id);
+
+/* จำว่าตัวไหนตรวจแล้ว (เก็บในเครื่อง) · ถ้ายอดเปลี่ยน ต้องตรวจใหม่ */
+const okKey=()=>"barstock-ok"+(DEMO?"-demo":"")+":"+S.day+":"+S.sess.name;
+const sig=id=>{const c=S.counts[id]||{};return JSON.stringify([num(c.wh),num(c.front),num(c.recv)||0,c.note||""])};
+const isOk=it=>filled(it)&&S.ok[it.id]===sig(it.id);
+function saveOk(){try{localStorage.setItem(okKey(),JSON.stringify(S.ok))}catch(e){}}
+function loadOk(){let v=null;try{v=JSON.parse(localStorage.getItem(okKey())||"null")}catch(e){}
+  S.ok=v||{};if(!v&&S.info&&S.info.done_at)S.items.forEach(it=>{if(filled(it))S.ok[it.id]=sig(it.id)})}   // ส่งแล้ว = ถือว่าตรวจแล้ว
+
+function wGo(view,id){
+  const a=document.activeElement;if(a&&a.matches("input"))a.blur();
+  S.w.v=view;if(id!=null)S.w.id=id;
+  if(view==="count"){const it=itemById(S.w.id),c=S.counts[it.id]||{};S.w.f=c.wh==null||c.front!=null?"wh":"front";S.w.fresh=true;S.w.msg=""}
+  S.guard=Date.now()+450;render();window.scrollTo(0,0);
+  if(view==="home")setTimeout(refresh,0);   // กลับหน้าแรกแล้วค่อยดึงข้อมูลล่าสุด
+}
+function dayBanner(){
+  if(S.day===S.today)return"";
+  return'<div class="wyday">⚠ กำลังกรอกของ'+(S.day===addDays(S.today,-1)?" “เมื่อวาน” ":"วันที่ ")+fmtDay(S.day)+"</div>";
+}
+function vCount(){return({home:wHome,count:wCount,review:wReview,list:wList,send:wSend,done:wDone})[S.w.v]()}
+
+function wHome(){
+  const all=actItems(),n=all.filter(filled).length,left=all.length-n,wait=all.filter(i=>filled(i)&&!isOk(i)).length,inf=S.info,sent=inf&&inf.done_at;
+  let h=S.sess.role==="owner"?dayBanner():dayBanner()+'<h2 class="wh1">'+(S.day===S.today?"นับของวันนี้":"นับของเมื่อวาน")+' <small>'+fmtDay(S.day)+"</small></h2>";
+  if(sent)h+='<div class="banner good">ส่งให้เจ้าของร้านแล้ว โดย '+esc(inf.checker)+" "+fmtTime(inf.done_at)+(wait||left?" · มีรายการที่ยังไม่ได้ตรวจใหม่":"")+"</div>";
+  h+='<section class="wcard'+(left?" cur":"")+'"><div class="wstep">ขั้นที่ 1</div><div class="wh2">นับของ</div><div class="wstep">แตะหมวดที่จะนับ · นับแล้ว '+n+"/"+all.length+"</div>"+
+    CATS.map(c=>{const l=catItems(c.id),k=l.filter(filled).length;return'<button class="wbtn wcatb '+c.id+'" data-wcat="'+c.id+'"><span>'+c.name+"</span><small>"+(k===l.length?"✓ ครบ":k+"/"+l.length)+"</small></button>"}).join("")+"</section>";
+  h+='<section class="wcard'+(left?"":" cur")+'"><div class="wstep">ขั้นที่ 2</div><div class="wh2">ตรวจแล้วส่ง</div><button class="wbtn'+(left?"":" primary")+'" data-w="review"'+(n?"":" disabled")+">"+
+    (!left&&!wait?(sent?"ส่งอีกครั้ง":"ส่งให้เจ้าของร้าน"):"ตรวจทีละตัว"+(wait?" ("+wait+")":""))+"</button></section>";
+  if(S.sess.role!=="owner")h+='<button class="wlnk" data-w="yday">'+(S.day===S.today?"จะกรอกของเมื่อวาน":"กลับมานับของวันนี้")+"</button>";
   return h;
 }
-/* ยอดเมื่อวาน / วันนี้ / ใช้ไป  (ใช้ไป = เมื่อวาน + รับเข้า − วันนี้) */
+
+const fieldVal=(id,f)=>{const v=f==="rc"?(S.rc[id]||{}).c:f==="rb"?(S.rc[id]||{}).b:(S.counts[id]||{})[f];return v==null?"":String(v)};
+function recvOpen(id){const c=S.counts[id]||{};return !!(S.open[id]||c.recv)}
+function ensureRc(it){if(!S.rc[it.id]){const r=(S.counts[it.id]||{}).recv;S.rc[it.id]=it.per?{c:r!=null?Math.floor(r/it.per):null,b:r!=null?r%it.per:null}:{c:null,b:r==null?null:r}}}
+function wCount(){
+  const it=itemById(S.w.id),id=it.id,c=S.counts[id]||{},l=catItems(it.cat),pos=l.findIndex(x=>x.id===id),n=l.filter(filled).length;
+  ensureRc(it);
+  const U=esc(it.unit),P=esc(it.pack),showR=recvOpen(id),showN=!!(c.note||S.noteOpen[id]);
+  const f=(k,lab,u,cls)=>'<button type="button" class="wfld '+cls+(S.w.f===k?" on":"")+'" data-wfld="'+k+'"><span class="wlab">'+lab+"<small>นับเป็น"+u+'</small></span><span class="wval num" id="wval-'+k+'">'+esc(fieldVal(id,k))+"</span></button>";
+  let h=dayBanner()+'<div data-id="'+id+'" class="wone"><div class="wrow wstep"><span>'+(S.w.fix?"แก้ไข":"ขั้นที่ 1")+" · ตัวที่ "+(pos+1)+" จาก "+l.length+"</span><span>นับแล้ว <b id=\"wn\">"+n+'</b></span><button class="wlnk" data-w="home">หน้าแรก</button></div><div class="wbar"><i id="wbari" style="width:'+(n/l.length*100)+'%"></i></div>';
+  h+='<span class="wchip '+it.cat+'">'+catName(it.cat)+'</span><div class="wname">'+esc(it.name)+'</div><div class="wpack">'+(it.per?"1 "+P+" = "+it.per+" "+U:"นับเป็น"+U+"ทั้งหมด")+"</div>";
+  h+=f("wh","โกดัง",it.per?P:U,it.per?"":"b")+f("front","หน้าร้าน",U,"b");
+  if(showR)h+='<div class="wrow"><b>รับเข้า (ของที่มาส่งเพิ่ม)</b><button class="wcancel" data-w="norecv">✕ ยกเลิก</button></div>'+(it.per?f("rc","รับเข้า",P,""):"")+f("rb","รับเข้า",U,"b");
+  h+='<div class="wmsg" id="wmsg">'+esc(S.w.msg||"")+'</div><div id="wtable">'+calcB(it)+"</div>";
+  if(showN)h+='<div class="wnoterow">'+noteInput(it,c)+'<button class="wcancel" data-w="nonote">✕ ยกเลิก</button></div>';
+  if(!showR||!showN)h+='<div class="wtwo">'+(showR?"":'<button class="wbtn" data-w="recv">+ มีของรับเข้า</button>')+(showN?"":'<button class="wbtn" data-w="note">+ หมายเหตุ</button>')+"</div>";
+  h+='<div class="wrow wlinks"><button class="wlnk" data-w="prev"'+(actItems()[0].id!==id&&!S.w.fix?"":' style="visibility:hidden"')+'>◀ ย้อนกลับ</button><button class="wlnk" data-w="list">ดูรายชื่อ</button><button class="wlnk" data-w="skip">ข้ามไว้ก่อน</button></div></div>';
+  return h;
+}
+function wSelect(k){
+  S.w.f=k;S.w.fresh=true;
+  document.querySelectorAll("[data-wfld]").forEach(b=>b.classList.toggle("on",b.dataset.wfld===k));
+  const el=document.querySelector('[data-wfld="'+k+'"]');if(el&&(k==="rc"||k==="rb"))el.scrollIntoView({block:"center"});
+}
+function wMsg(t){S.w.msg=t;const e=$("#wmsg");if(e)e.textContent=t}
+/* อัปเดตตัวเลขบนจอตามที่พิมพ์ โดยไม่วาดหน้าใหม่ */
+function wUpd(id){
+  const it=itemById(id);if(!it||S.w.v!=="count"||S.w.id!==id)return;
+  document.querySelectorAll("[data-wfld]").forEach(b=>{b.querySelector(".wval").textContent=fieldVal(id,b.dataset.wfld)});
+  const t=$("#wtable");if(t)t.innerHTML=calcB(it);
+  const l=catItems(it.cat),n=l.filter(filled).length,a=$("#wn"),i=$("#wbari");if(a)a.textContent=n;if(i)i.style.width=(n/l.length*100)+"%";
+}
+function wPress(key){
+  if(!S.sess||S.loading||S.tab!=="count"||S.w.v!=="count")return;
+  if(key==="next")return wStep();
+  const id=S.w.id,f=S.w.f;let v=fieldVal(id,f);
+  if(key==="del")v=v.slice(0,-1);
+  else{if(S.w.fresh)v="";if(v==="0")v="";if(v.length<4)v+=key}
+  S.w.fresh=false;wMsg("");setField(id,f,v);
+}
+const BLANK="ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0";
+/* ถัดไป: โกดัง → หน้าร้าน → สินค้าตัวต่อไป */
+function wStep(){
+  const f=S.w.f;
+  if((f==="wh"||f==="front")&&fieldVal(S.w.id,f)==="")return wMsg(BLANK);
+  if(f==="wh")return wSelect("front");
+  if(f==="rc")return wSelect("rb");
+  const c=S.counts[S.w.id]||{};
+  for(const k of ["wh","front"])if(c[k]==null){wSelect(k);return wMsg(BLANK)}
+  if(S.w.fix){S.w.fix=false;return wGo("review")}
+  wAdvance();
+}
+function wAdvance(){
+  const cur=itemById(S.w.id),l=catItems(cur.cat),at=l.findIndex(x=>x.id===cur.id);
+  const n=l.slice(at+1).find(x=>!filled(x))||l.find(x=>!filled(x)&&x.id!==cur.id);
+  if(n)return wGo("count",n.id);
+  const other=actItems().find(x=>x.cat!==cur.cat&&!filled(x));
+  if(other){wGo("home");return toast("หมวดนี้ครบแล้ว ✓ แตะอีกหมวดเพื่อนับต่อ")}
+  if(!actItems().every(filled))return wGo("home");
+  wStartReview();
+}
+function wStartReview(){const n=actItems().find(i=>filled(i)&&!isOk(i));return n?wGo("review",n.id):wGo("send")}
+function wNextReview(){
+  const all=actItems(),at=all.findIndex(i=>i.id===S.w.id),n=all.slice(at+1).find(i=>filled(i)&&!isOk(i));
+  return n?wGo("review",n.id):wStartReview();
+}
+function wReview(){
+  const it=itemById(S.w.id),list=actItems().filter(filled),k=list.findIndex(i=>i.id===it.id),c=S.counts[it.id]||{},u=cmp(it);
+  const used=u.hasPrev&&u.k.stock!=null?u.k.stock-u.k.total:null;
+  let h=dayBanner()+'<div class="wrow wstep"><span>ขั้นที่ 2 · ตรวจตัวที่ '+(k+1)+" จาก "+list.length+"</span><span>ผ่านแล้ว "+actItems().filter(isOk).length+'</span><button class="wlnk" data-w="home">หน้าแรก</button></div>';
+  h+='<span class="wchip '+it.cat+'">'+catName(it.cat)+'</span><div class="wname">'+esc(it.name)+'</div><div class="wpack">'+(it.per?"1 "+esc(it.pack)+" = "+it.per+" "+esc(it.unit):"นับเป็น"+esc(it.unit)+"ทั้งหมด")+'</div><div class="wreview'+(used!=null&&used<0?" neg":"")+'">'+calcB(it)+"</div>";
+  if(c.note)h+='<div class="notetext"><b>หมายเหตุ:</b> '+esc(c.note)+"</div>";
+  h+='<button class="wbtn primary" data-w="ok">ถูกต้อง ▶ ตัวต่อไป</button><button class="wbtn" data-w="fix">ไม่ถูก แก้ไข</button>';
+  h+='<div class="wrow"><button class="wlnk" data-w="list">☰ เลือกรายชื่อ</button><button class="wlnk" data-w="later">ข้ามไว้ก่อน</button></div>';
+  return h;
+}
+function wList(){
+  return'<div class="wrow"><h2 class="wh1">เลือกรายชื่อ</h2><button class="wlnk" data-w="home">หน้าแรก</button></div>'+CATS.map(cat=>'<span class="wchip '+cat.id+'">'+cat.name+"</span>"+
+    catItems(cat.id).map(i=>'<button class="wli" data-witem="'+i.id+'"><span>'+esc(i.name)+"</span>"+(!filled(i)?'<small class="todo">ยังไม่นับ</small>':isOk(i)?"<small>✓ ตรวจแล้ว</small>":"<small>นับแล้ว</small>")+"</button>").join("")).join("");
+}
+function wSend(){
+  const all=actItems(),miss=all.filter(i=>!filled(i)),wait=all.filter(i=>filled(i)&&!isOk(i)),sent=S.info&&S.info.done_at;
+  const back='<button class="wbtn" data-w="home">กลับหน้าแรก</button>';
+  if(miss.length||wait.length)return dayBanner()+'<div class="wcard"><div class="wh2">ยังส่งไม่ได้</div>'+(miss.length?'<div class="banner warn">ยังกรอกไม่ครบ '+miss.length+" รายการ</div>":"")+(wait.length?'<div class="banner warn">ยังไม่ตรวจ '+wait.length+" รายการ</div>":"")+"</div>"+
+    (wait.length?'<button class="wbtn primary" data-w="review">ตรวจต่อ</button>':"")+miss.map(i=>'<button class="wli" data-witem="'+i.id+'"><span>'+esc(i.name)+'</span><small class="todo">แตะเพื่อกรอก</small></button>').join("")+back;
+  return dayBanner()+'<div class="wcard wcenter"><div class="wstep">ขั้นสุดท้าย</div><div class="wh2">ตรวจครบ '+all.length+" รายการแล้ว</div><div>ยอดของ "+fmtDay(S.day)+'</div></div><button class="wbtn primary" data-w="send">'+(sent?"ส่งอีกครั้ง":"ส่งให้เจ้าของร้าน")+"</button>"+back;
+}
+function wDone(){return'<div class="wcard wcenter"><div class="wtick">✓</div><div class="wh2">ส่งให้เจ้าของร้านแล้ว</div></div><button class="wbtn" data-w="home">กลับหน้าแรก</button>'}
+
+function queueNote(id,val){
+  saveOk();const day=S.day,key="note"+id,old=pending.get(key);if(old)clearTimeout(old.t);
+  const run=()=>send(day+"|"+key,()=>API.saveNote(day,id,val));
+  pending.set(key,{run,t:setTimeout(()=>{pending.delete(key);run()},900)});setSync();
+}
+async function wAction(a,btn){
+  const id=S.w.id,it=id?itemById(id):null;
+  if((a==="ok"||a==="send")&&Date.now()<S.guard)return;   // หน้าเพิ่งเปลี่ยน กันกดซ้ำ
+  if(a==="home"){S.w.fix=false;return wGo("home")}
+  if(a==="yday"){await flush();S.day=S.day===S.today?addDays(S.today,-1):S.today;return load()}
+  if(a==="review")return wStartReview();
+  if(a==="list"){S.w.from=S.w.v;return wGo("list")}
+  if(a==="prev"){const all=actItems(),i=all.findIndex(x=>x.id===id);return i>0?wGo("count",all[i-1].id):null}
+  if(a==="skip"){if(S.w.fix){S.w.fix=false;return wGo("review")}const l=catItems(it.cat),i=l.findIndex(x=>x.id===id);return i<l.length-1?wGo("count",l[i+1].id):wGo("home")}
+  if(a==="recv"){S.open[id]=true;render();return wSelect(it.per?"rc":"rb")}
+  if(a==="note"){S.noteOpen[id]=true;render();const i=document.querySelector(".wone [data-note]");return i&&i.focus()}
+  if(a==="norecv"){const c=S.counts[id]=S.counts[id]||{},had=c.recv!=null;S.rc[id]={c:null,b:null};S.open[id]=false;c.recv=null;if(had){S.seq++;queueSave(id)}}
+  if(a==="nonote"){const c=S.counts[id]=S.counts[id]||{},had=!!c.note;c.note=null;S.noteOpen[id]=false;if(had||pending.has("note"+id)){S.seq++;queueNote(id,null)}}
+  if(a==="norecv"||a==="nonote"){const c=S.counts[id]||{};S.w.f=c.wh==null?"wh":"front";S.w.fresh=true;const y=window.scrollY;render();return window.scrollTo(0,a==="norecv"?0:y)}
+  if(a==="ok"){S.ok[id]=sig(id);saveOk();return wNextReview()}
+  if(a==="later"){const all=actItems(),at=all.findIndex(x=>x.id===id),n=all.slice(at+1).find(i=>filled(i)&&!isOk(i));return n?wGo("review",n.id):wGo("send")}
+  if(a==="fix"){S.w.fix=true;return wGo("count",id)}
+  if(a==="send"){
+    btn.disabled=true;await flush();
+    if(saveErr){btn.disabled=false;return toast("ยังบันทึกไม่ครบ ตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง")}
+    if(!actItems().every(isOk)){btn.disabled=false;return wGo("send")}
+    try{await API.submit(S.day);S.info={checker:S.sess.name,done_at:new Date().toISOString()};saveOk();wGo("done")}catch(er){btn.disabled=false;toast(msg(er))}
+  }
+}
+
+/* สต็อก / วันนี้ / ร้านใช้  (ร้านใช้ = สต็อก + รับเข้า − วันนี้) */
 function cmp(it){
   const c=S.counts[it.id]||{},pc=S.prev&&S.prev.counts?S.prev.counts[it.id]:null;
   const y=pc&&(pc.wh!=null||pc.front!=null)?pc:null;
@@ -586,47 +805,21 @@ function cbText(it,cr,bt){const U=esc(it.unit),P=esc(it.pack);
   return'<span class="cb-c">'+show(cr||0)+" "+P+'</span> <span class="cb-b">'+show(bt||0)+" "+U+"</span>"}
 function calcB(it){
   const{c,y,yT,k,hasPrev}=cmp(it),P=esc(it.pack),U=esc(it.unit),per=!!it.per;
-  const row=(cls,lab,cr,bt,t)=>'<tr class="'+cls+'"><td>'+lab+"</td>"+(per?'<td class="c">'+(cr==null?"–":show(cr))+"</td>":"")+'<td class="b">'+(bt==null?"–":show(bt))+"</td><td>"+(t==null?"–":show(t))+"</td></tr>";
+  const row=(cls,lab,cr,bt,t)=>{if(!per&&t!=null)bt=t;return'<tr class="'+cls+'"><td>'+lab+"</td>"+(per?'<td class="c">'+(cr==null?"–":show(cr))+"</td>":"")+'<td class="b">'+(bt==null?"–":show(bt))+"</td><td>"+(t==null?"–":show(t))+"</td></tr>"};
   let h='<div class="calc"><table><tr><th></th>'+(per?'<th class="c">'+P+"</th>":"")+'<th class="b">'+U+"</th><th>รวม ("+U+")</th></tr>";
   h+=hasPrev?row("y","สต็อก",y?y.wh||0:null,y?y.front||0:null,yT):"";
   if(c.recv){const n=norm(it,c.recv);h+=row("r","รับเข้า","+"+show(n.c||0),"+"+show(n.b),"+"+show(c.recv))}
   h+=row("t","วันนี้",k.counted?c.wh||0:null,k.counted?c.front||0:null,k.total);
   let u=null;
-  if(hasPrev){u=k.counted&&k.stock!=null?k.stock-k.total:null;const n=norm(it,u);h+=row("u","ใช้ไป",n?n.c:null,n?n.b:null,u)}
+  if(hasPrev){u=k.counted&&k.stock!=null?k.stock-k.total:null;const n=norm(it,u);h+=row("u","ร้านใช้",n?n.c:null,n?n.b:null,u)}
   h+="</table>";
-  if(!hasPrev)h+='<div class="noprev">ยังไม่มียอดสต็อกจากวันก่อน (วันแรก) จึงยังคิดยอดใช้ไปไม่ได้</div>';
-  else if(yT==null)h+='<div class="noprev">ครั้งก่อนไม่ได้นับรายการนี้ จึงยังคิดยอดใช้ไปไม่ได้</div>';
-  if(u!=null&&u<0)h+='<div class="warnline">ใช้ไปติดลบ: นับผิด หรือลืมใส่รับเข้า?</div>';
+  if(!hasPrev)h+='<div class="noprev">ยังไม่มียอดสต็อกจากวันก่อน (วันแรก) จึงยังคิดร้านใช้ไม่ได้</div>';
+  else if(yT==null)h+='<div class="noprev">ครั้งก่อนไม่ได้นับรายการนี้ จึงยังคิดร้านใช้ไม่ได้</div>';
+  if(u!=null&&u<0)h+='<div class="warnline">ร้านใช้ติดลบ: นับผิด หรือลืมใส่รับเข้า?</div>';
   return h+"</div>";
 }
 const noteInput=(it,c)=>'<input class="inp note" data-note maxlength="300" placeholder="หมายเหตุ เช่น แตก 1 ขวด" aria-label="หมายเหตุ '+esc(it.name)+'" value="'+esc(c.note||"")+'">';
 function negUsed(it){const{k,hasPrev}=cmp(it);return hasPrev&&k.counted&&k.stock!=null&&k.stock-k.total<0}
-function card(it){
-  const c=S.counts[it.id]||{},per=it.per,k=calc(it,c,null),U=esc(it.unit),P=esc(it.pack);
-  if(!S.rc[it.id]){const r=c.recv;S.rc[it.id]=per?{c:r!=null?Math.floor(r/per):null,b:r!=null?r%per:null}:{c:null,b:r}}
-  const rc=S.rc[it.id];const open=S.open[it.id]||c.recv||c.shop_use;
-  const v=x=>x==null?"":x;
-  const box=(f,val,lab,cls,uu)=>'<div class="box '+cls+'"><div class="lab"><span>'+lab+'</span><span class="uu">'+uu+'</span></div><div class="step"><button data-step="'+f+'" data-d="-1" aria-label="ลด '+lab+'">−</button><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'" aria-label="'+lab+" ("+uu+')"><button data-step="'+f+'" data-d="1" aria-label="เพิ่ม '+lab+'">+</button></div></div>';
-  const mini=(f,val,lab,cls)=>'<div class="mini '+cls+'"><label>'+lab+'</label><input data-f="'+f+'" inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+v(val)+'"></div>';
-  return '<article class="card '+(k.counted?"done":"todo")+(negUsed(it)?" neg":"")+'" data-id="'+it.id+'">'+
-    '<div class="ch"><div class="nm">'+esc(it.name)+'</div><span class="badge" data-badge>'+(k.counted?"✓ นับแล้ว":"ยังไม่นับ")+"</span></div>"+
-    '<div class="pack">'+(per?'1 <span class="u-c">'+P+'</span> = '+per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
-    '<div class="cnt">'+(per?box("wh",c.wh,"โกดัง","crate",P):box("wh",c.wh,"โกดัง","bottle",U))+box("front",c.front,"หน้าร้าน","bottle",U)+"</div>"+
-    '<div data-calc>'+calcB(it)+"</div>"+
-    '<div class="acts"><button data-zero="'+it.id+'">หมด (0)</button>'+(open?"":'<button data-more="'+it.id+'">+ รับเข้า / ร้านใช้</button>')+(c.note||S.noteOpen[it.id]?"":'<button data-noteopen="'+it.id+'">+ หมายเหตุ</button>')+"</div>"+
-    (open?'<div class="extra">'+(per?mini("rc",rc.c,"รับเข้า<br>("+P+")","crate"):"<span></span>")+mini("rb",rc.b,"รับเข้า<br>("+U+")","bottle")+mini("shop_use",c.shop_use,"ร้านใช้<br>("+U+")","bottle")+"</div>":"")+
-    (c.note||S.noteOpen[it.id]?noteInput(it,c):"")+
-    '<div class="cmsg" data-cmsg></div><div class="navrow"><button class="btn" data-skip="'+it.id+'">ข้ามก่อน</button><button class="btn primary" data-next="'+it.id+'">ถัดไป ↓</button></div>'+
-    "</article>";
-}
-function vSubmit(){
-  const own=S.sess.role==="owner",act=S.items.filter(i=>i.active!==false),left=act.length-act.filter(isDone).length;
-  const inf=S.info,can=own||(S.day>=addDays(S.today,-1)&&S.day<=S.today);
-  const txt=(left?'<b class="left">เหลือ '+left+" รายการ</b>":"<b>นับครบแล้ว ✓</b>")+"<br>"+(inf&&inf.done_at?"ส่งแล้ว · "+esc(inf.checker)+" "+fmtTime(inf.done_at):"ผู้ตรวจ: "+esc(S.sess.name));
-  return '<div class="submitbar"><div class="in"><div class="txt">'+txt+"</div>"+(left?'<button class="btn ghost" id="jump">ไปนับต่อ ↓</button>':"")+
-    '<button class="btn primary" id="submit"'+(can?"":" disabled")+">"+(inf&&inf.done_at?"ส่งอีกครั้ง":"ส่งยอด")+"</button></div></div>";
-}
-
 /* หน้าสรุปเจ้าของ */
 function rowData(){
   const pc=S.prev?S.prev.counts:null;
@@ -667,11 +860,11 @@ function sRow(r){
   return'<div class="srow'+cls+'" data-id="'+it.id+'"><div class="h"><div class="nm" style="flex:1">'+esc(it.name)+(S.edits.some(e=>e.item_id===it.id)?' <span class="edtag">มีการแก้</span>':"")+'</div><span data-res>'+resChip(r)+"</span></div>"+
     '<div class="pack">'+(it.per?'1 <span class="u-c">'+P+'</span> = '+it.per+' <span class="u-b">'+U+"</span>":'นับเป็น <span class="u-b">'+U+"</span> ทั้งหมด")+"</div>"+
     calcB(it)+
-    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">ร้านใช้ <b>'+show(c.shop_use||0)+"</b> "+U+"<br>ควรขายได้ <b>"+show(k.used)+"</b> "+U+"</span></div>"+noteInput(it,c)+"</div>";
+    '<div class="posrow"><label for="pos-'+it.id+'">POS</label><input id="pos-'+it.id+'" data-pos inputmode="numeric" pattern="[0-9]*" placeholder="–" value="'+(c.pos==null?"":c.pos)+'"><span class="used">เทียบกับร้านใช้<br><b>'+show(k.used)+"</b> "+U+"</span></div>"+noteInput(it,c)+"</div>";
 }
 
 /* ประวัติการแก้ */
-const FIELD={recv:"รับเข้า",wh:"โกดัง",front:"หน้าร้าน",shop_use:"ร้านใช้",pos:"POS"};
+const FIELD={recv:"รับเข้า",wh:"โกดัง",front:"หน้าร้าน",shop_use:"ร้านใช้ (ช่องกรอกเดิม)",pos:"POS"};
 function editsBox(list,withDay){
   if(!list||!list.length)return"";
   const rows=list.slice().sort((a,b)=>a.at<b.at?1:-1).map(e=>'<div class="erow"><b>'+esc(e.item_name)+"</b> · "+FIELD[e.field]+' <span class="num">'+show(e.old_val==null?null:+e.old_val)+" → <b>"+show(e.new_val==null?null:+e.new_val)+'</b></span><small>'+(withDay?"ยอดวันที่ "+fmtDay(e.day)+" · ":"")+"แก้โดย "+esc(e.who)+" · "+new Date(e.at).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+"</small></div>").join("");
@@ -698,9 +891,9 @@ function monthTotals(days){
     let short=0;
     d.rows.forEach(({it,c,k})=>{
       if(!k.counted)return;
-      const t=items.get(it.id)||{it,used:0,shop:0,pos:0,short:0,over:0,nopos:0};items.set(it.id,t);
+      const t=items.get(it.id)||{it,used:0,pos:0,short:0,over:0,nopos:0};items.set(it.id,t);
       if(k.used!=null)t.used+=k.stock-k.total;
-      t.shop+=+c.shop_use||0;t.pos+=+c.pos||0;
+      t.pos+=+c.pos||0;
       if(k.diff!=null){if(k.diff>1e-9){t.short+=k.diff;short++}else if(k.diff<-1e-9)t.over+=-k.diff}
       else if(c.pos==null&&k.stock!=null)t.nopos++;
     });
@@ -728,7 +921,7 @@ function vMonth(){
   h+=editsBox(S.mdata.edits,true);
   const notes=days.slice().reverse().flatMap(d=>d.rows.filter(r=>r.c.note).map(r=>({d:d.day,name:r.it.name,note:r.c.note})));
   if(notes.length)h+='<div class="panel"><h3>หมายเหตุในเดือนนี้</h3>'+notes.map(n=>'<button class="mrow day" data-goday="'+n.d+'"><div class="nm">'+esc(n.name)+"<small>"+fmtDay(n.d)+'</small><div class="notetext">'+esc(n.note)+"</div></div></button>").join("")+"</div>";
-  const mlist=(l,f,cls)=>l.map(x=>'<div class="mrow"><div class="nm">'+esc(x.it.name)+"<small>ใช้ไป "+show(x.used)+" · ร้านใช้ "+show(x.shop)+" · POS "+show(x.pos)+'</small></div><span class="res '+cls+'">'+(f==="short"?"ขาด ":"เกิน ")+show(x[f])+"</span></div>").join("");
+  const mlist=(l,f,cls)=>l.map(x=>'<div class="mrow"><div class="nm">'+esc(x.it.name)+"<small>ร้านใช้ "+show(x.used)+" · POS "+show(x.pos)+'</small></div><span class="res '+cls+'">'+(f==="short"?"ขาด ":"เกิน ")+show(x[f])+"</span></div>").join("");
   h+='<div class="panel"><h3>สินค้าที่ขาด (มากไปน้อย)</h3>'+(sh.length?mlist(sh,"short","short"):'<div class="muted">ไม่มีของขาดในเดือนนี้</div>')+"</div>";
   if(ov.length)h+='<div class="panel"><h3>สินค้าที่เกิน</h3>'+mlist(ov,"over","over")+"</div>";
   if(t.who.length)h+='<div class="panel"><h3>ตามคนส่งยอด</h3>'+t.who.map(w=>'<div class="mrow"><div class="nm">'+esc(w.name)+"<small>ส่งยอด "+w.days+' วัน</small></div><span class="res na">รายการขาดในวันที่ส่ง '+w.short+"</span></div>").join("")+'<div class="muted" style="font-size:12px;margin-top:6px">ตัวเลขนี้บอกแค่ว่าวันที่คนนั้นส่งยอดมีรายการขาดกี่รายการ ไม่ได้แปลว่าคนนั้นทำของหาย</div></div>';
@@ -752,7 +945,7 @@ function daySheet(wb,name,d){
     styleRow(ws.addRow(["รายการ ("+cat.name+")","รับเข้า","ยอดสต็อค","นับลัง","หน้าร้าน","รวม","ร้านใช้","POS","(+/-)","หมายเหตุ"]),cat.id==="beer"?"FF4FAEEA":"FFE8342A",true);
     d.rows.filter(r=>r.it.cat===cat.id).forEach(({it,c,k})=>{
       const v=x=>x==null?null:+x,diff=k.diff==null?null:(Math.abs(k.diff)<1e-9?0:-k.diff);
-      const row=ws.addRow([it.name+(it.per?" ("+it.per+" "+it.unit+"/"+it.pack+")":""),v(c.recv),k.stock,v(c.wh),v(c.front),k.total,v(c.shop_use),v(c.pos),diff,[!k.counted?"ยังไม่นับ":diff<0?"ขาด":diff>0?"เกิน":"",c.note||""].filter(Boolean).join(" · ")]);
+      const row=ws.addRow([it.name+(it.per?" ("+it.per+" "+it.unit+"/"+it.pack+")":""),v(c.recv),k.stock,v(c.wh),v(c.front),k.total,k.used,v(c.pos),diff,[!k.counted?"ยังไม่นับ":diff<0?"ขาด":diff>0?"เกิน":"",c.note||""].filter(Boolean).join(" · ")]);
       
       styleRow(row);row.getCell(10).alignment={vertical:"middle",horizontal:"left",wrapText:true};if(diff){row.getCell(9).font={bold:true,color:{argb:diff<0?"FFC81E1E":"FFC2410C"}}}
     });
@@ -769,10 +962,10 @@ async function exportDay(){
 }
 async function exportMonth(){
   await loadXlsx();const days=monthDays(S.mdata,S.month),t=monthTotals(days),wb=new ExcelJS.Workbook();
-  const ws=wb.addWorksheet("สรุปเดือน");ws.columns=[32,10,10,10,10,10,12].map(width=>({width}));
+  const ws=wb.addWorksheet("สรุปเดือน");ws.columns=[32,10,10,10,10,12].map(width=>({width}));
   ws.addRow(["สรุปสต็อกบาร์ "+monthName(S.month)]);ws.getRow(1).font={bold:true,size:14};
-  styleRow(ws.addRow(["สินค้า","ใช้ไป","ร้านใช้","POS","ขาด","เกิน","วันที่รอ POS"]),"FF4FAEEA",true);
-  t.items.forEach(x=>styleRow(ws.addRow([x.it.name,x.used,x.shop,x.pos,x.short,x.over,x.nopos])));
+  styleRow(ws.addRow(["สินค้า","ร้านใช้","POS","ขาด","เกิน","วันที่รอ POS"]),"FF4FAEEA",true);
+  t.items.forEach(x=>styleRow(ws.addRow([x.it.name,x.used,x.pos,x.short,x.over,x.nopos])));
   days.forEach(d=>daySheet(wb,d.day,d));
   if(S.mdata.edits.length){const e=wb.addWorksheet("ประวัติการแก้");e.columns=[12,30,12,10,10,14,20].map(width=>({width}));
     styleRow(e.addRow(["ยอดวันที่","สินค้า","ช่อง","จาก","เป็น","แก้โดย","เวลาที่แก้"]),"FF4FAEEA",true);
@@ -819,22 +1012,12 @@ async function flush(){
   for(const[k,fn]of[...failed])await send(k,fn);
 }
 
-function updCard(id){
-  const it=S.items.find(i=>i.id===id),el=document.querySelector('.card[data-id="'+id+'"]');if(!it||!el)return;
-  const k=calc(it,S.counts[id],null);
-  el.classList.toggle("done",k.counted);el.classList.toggle("todo",!k.counted);
-  el.querySelector("[data-badge]").textContent=k.counted?"✓ นับแล้ว":"ยังไม่นับ";el.querySelector("[data-calc]").innerHTML=calcB(it);el.classList.toggle("neg",negUsed(it));
-  const act=S.items.filter(i=>i.active!==false),done=act.filter(isDone).length;
-  const pt=$("#progtxt");if(pt){pt.textContent="นับแล้ว "+done+"/"+act.length;pt.previousElementSibling.firstChild.style.width=(act.length?done/act.length*100:0)+"%"}
-  CATS.forEach(c=>{const e=document.querySelector('[data-cp="'+c.id+'"]');if(e){const l=catItems(c.id);e.textContent="นับแล้ว "+l.filter(isDone).length+"/"+l.length}});
-  $("#sbar").innerHTML=vSubmit();
-}
 function setField(id,f,raw){
   const it=S.items.find(i=>i.id===id);const c=S.counts[id]=S.counts[id]||{};let v=num(raw);
   if(v!=null){v=Math.max(0,v);if(!(f==="wh"&&it.per))v=Math.round(v)}
   if(f==="rc"||f==="rb"){const rc=S.rc[id];rc[f==="rc"?"c":"b"]=v;c.recv=rc.c==null&&rc.b==null?null:(rc.c||0)*(it.per||1)+(rc.b||0)}
   else c[f]=v;
-  updCard(id);queueSave(id);
+  S.seq++;saveOk();wUpd(id);queueSave(id);
 }
 
 /* ===== เหตุการณ์ ===== */
@@ -845,31 +1028,19 @@ document.addEventListener("click",async e=>{
   if(t.dataset.name!=null){L.name=t.dataset.name;L.pin="";L.msg="";return showLogin()}
   if(t.dataset.k!=null){if(L.busy)return;const k=t.dataset.k;if(k==="⌫")L.pin=L.pin.slice(0,-1);else if(L.pin.length<4)L.pin+=k;if(L.pin.length===4)return staffGo();return showLogin()}
   if(t.id==="logout"){await flush();await API.logout();S.staffList=null;L.names=null;L.name="";return showLogin()}
-  if(!S.sess)return;
+  if(!S.sess||t.dataset.key!=null)return;
   if(t.dataset.tab){await flush();S.tab=t.dataset.tab;if(t.dataset.tab==="sum"||t.dataset.tab==="count")return load();if(t.dataset.tab==="month"){S.month=S.month||S.day.slice(0,7);render();window.scrollTo(0,0);return loadMonth()}render();return window.scrollTo(0,0)}
   if(t.dataset.day){await flush();S.day=t.dataset.day;return load()}
   if(t.dataset.dshift){await flush();S.day=addDays(S.day,+t.dataset.dshift);if(S.day>S.today)S.day=S.today;return load()}
-  if(t.dataset.c){S.cat=t.dataset.c;render();const cats=$(".cats");if(cats&&window.scrollY>cats.offsetTop)window.scrollTo(0,$(".search").offsetTop-120);return}
-  if(t.dataset.noteopen){const id=t.dataset.noteopen;S.noteOpen[id]=true;render();const i=document.querySelector('.card[data-id="'+id+'"] [data-note]');i&&i.focus();return}
-  if(t.dataset.more){S.open[t.dataset.more]=true;return render()}
-  if(t.dataset.zero){const card=t.closest(".card"),id=t.dataset.zero;card.querySelectorAll('input[data-f="wh"],input[data-f="front"]').forEach(i=>i.value=0);
-    const c=S.counts[id]=S.counts[id]||{};c.wh=0;c.front=0;updCard(id);return queueSave(id)}
-  if(t.id==="jump"){let it=catItems(S.cat).find(i=>!isDone(i));
-    if(!it){const o=CATS.find(c=>catItems(c.id).some(i=>!isDone(i)));if(!o)return;S.cat=o.id;S.q="";render();it=catItems(o.id).find(i=>!isDone(i))}
-    else if(S.q){S.q="";render()}
-    const el=document.querySelector('.card[data-id="'+it.id+'"]');if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const inp=el.querySelector("input");setTimeout(()=>inp&&inp.focus({preventScroll:true}),350)}return}
+  if(t.dataset.w)return wAction(t.dataset.w,t);
+  if(t.dataset.wcat){const l=catItems(t.dataset.wcat),n=l.find(i=>!filled(i))||l[0];S.w.fix=false;return n&&wGo("count",n.id)}
+  if(t.dataset.witem){const it=itemById(t.dataset.witem);S.w.fix=false;return wGo(S.w.from==="review"&&filled(it)?"review":"count",it.id)}
+  if(t.dataset.wfld){wMsg("");return wSelect(t.dataset.wfld)}
   if(t.dataset.filter){S.filter=t.dataset.filter;return render()}
   if(t.dataset.act==="xlsx-day"){t.disabled=true;try{await exportDay()}catch(er){toast(msg(er))}t.disabled=false;return}
   if(t.dataset.act==="xlsx-month"){S.mbusy=true;t.disabled=true;try{await exportMonth()}catch(er){toast(msg(er))}S.mbusy=false;t.disabled=false;return}
   if(t.dataset.mshift){S.month=shiftMonth(S.month,+t.dataset.mshift);return loadMonth()}
   if(t.dataset.goday){S.day=t.dataset.goday;S.tab="sum";S.filter="all";window.scrollTo(0,0);return load()}
-  if(t.dataset.step){const card=t.closest(".card"),id=card.dataset.id,f=t.dataset.step,inp=card.querySelector('input[data-f="'+f+'"]');
-    const v=Math.max(0,(num(inp.value)||0)+(+t.dataset.d));inp.value=v;return setField(id,f,v)}
-  if(t.id==="submit"){await flush();if(saveErr)return toast("ยังบันทึกไม่ครบ ลองอีกครั้ง");
-    const act=S.items.filter(i=>i.active!==false),left=act.length-act.filter(isDone).length;
-    if(left&&!S.sure){S.sure=true;t.textContent="ยืนยันส่ง";toast("ยังไม่นับอีก "+left+" รายการ กด “ยืนยันส่ง” อีกครั้งถ้าจะส่งเลย");setTimeout(()=>{S.sure=false;const b=$("#submit");if(b&&b.textContent==="ยืนยันส่ง")$("#sbar").innerHTML=vSubmit()},5000);return}
-    S.sure=false;
-    t.disabled=true;try{await API.submit(S.day);S.info={checker:S.sess.name,done_at:new Date().toISOString()};toast("ส่งยอดนับแล้ว ✓");$("#sbar").innerHTML=vSubmit()}catch(er){t.disabled=false;toast(msg(er))}return}
   /* รายการสินค้า */
   const row=t.closest(".irow");
   if(row&&(t.dataset.mv||t.hasAttribute("data-tog"))){const it=S.items.find(i=>i.id===row.dataset.id);
@@ -892,12 +1063,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="q"){S.q=t.value;const pos=t.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos)}catch(er){}return}
-  if(t.hasAttribute("data-note")){const id=t.closest("[data-id]").dataset.id,c=S.counts[id]=S.counts[id]||{};c.note=t.value.trim()||null;
-    const day=S.day,val=c.note,key="note"+id,old=pending.get(key);if(old)clearTimeout(old.t);
-    const run=()=>send(day+"|"+key,()=>API.saveNote(day,id,val));
-    pending.set(key,{run,t:setTimeout(()=>{pending.delete(key);run()},900)});return setSync()}
-  if(t.dataset.f){const card=t.closest(".card");return setField(card.dataset.id,t.dataset.f,t.value)}
+  if(t.hasAttribute("data-note")){const id=t.closest("[data-id]").dataset.id,c=S.counts[id]=S.counts[id]||{};c.note=t.value.trim()||null;S.seq++;return queueNote(id,c.note)}
   if(t.hasAttribute("data-pos")){const row=t.closest(".srow"),id=row.dataset.id,c=S.counts[id]=S.counts[id]||{};c.pos=num(t.value)==null?null:Math.max(0,Math.round(num(t.value)));
     const r=rowData().find(x=>x.it.id===id);row.querySelector("[data-res]").innerHTML=resChip(r);
     row.classList.remove("ok","bad","over");if(r.k.diff!=null)row.classList.add(Math.abs(r.k.diff)<1e-9?"ok":r.k.diff>0?"bad":"over");
@@ -912,13 +1078,14 @@ document.addEventListener("change",async e=>{
     if(f==="per")it.per=num(t.value)&&num(t.value)>0?Math.round(num(t.value)):null;else if(t.value.trim())it[f]=t.value.trim();else return render();
     try{await API.saveItem(it);toast("บันทึกแล้ว")}catch(er){toast(msg(er))}}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".step input,.mini input,[data-pos],[data-if],[data-note]"))e.target.blur()});
-document.addEventListener("focusin",e=>{if(e.target.matches(".step input,.mini input,[data-pos]"))setTimeout(()=>{try{e.target.select()}catch(er){}},0)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-pos],[data-if],[data-note]"))e.target.blur()});
+document.addEventListener("focusin",e=>{if(e.target.matches("[data-pos]"))setTimeout(()=>{try{e.target.select()}catch(er){}},0)});
 window.addEventListener("beforeunload",e=>{if(pending.size||inflight||failed.size){e.preventDefault();e.returnValue=""}});
 const idle=()=>!pending.size&&!inflight&&!failed.size&&!(document.activeElement&&document.activeElement.matches("input"));
 async function refresh(){
   if(!S.sess||S.loading)return;
   if(failed.size){await flush();return}
+  if(S.tab==="count"&&S.w.v!=="home")return;   // กำลังนับหรือตรวจอยู่ ห้ามเปลี่ยนหน้าหรือเปลี่ยนวันกลางคัน
   const now=bizDay();
   if(now!==S.today&&idle()){const wasToday=S.day===S.today;S.today=now;if(wasToday)S.day=now;return load()}   // เปิดค้างข้ามวัน
   if(idle()&&(S.tab==="sum"||S.tab==="count"))load(true);
@@ -934,61 +1101,39 @@ document.addEventListener("beforeinput",e=>{if(e.data&&/[.,]/.test(e.data)&&e.ta
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches(NUMSEL))return;   // พิมพ์ด้วยแป้นภาษาไทยก็ได้ตัวเลข
   const v=[...t.value.split(/[.,]/)[0]].map(ch=>TH[ch]||(TN.includes(ch)?String(TN.indexOf(ch)):ch)).join("").replace(/\D/g,"").slice(0,t.maxLength>0?t.maxLength:4);if(v!==t.value)t.value=v},true);
 
-const cardEl=id=>document.querySelector('.card[data-id="'+id+'"]');
-const inp=(id,f)=>{const c=cardEl(id);return c&&c.querySelector('input[data-f="'+f+'"]')};
-function toCard(id,f){                       // ต้องเรียกในจังหวะที่แตะปุ่ม iPhone จึงจะคงแป้นพิมพ์ไว้
-  const el=inp(id,f||"wh"),c=cardEl(id);if(!el)return;
-  document.querySelectorAll(".card.act").forEach(x=>x.classList.remove("act"));c.classList.add("act");
-  el.focus({preventScroll:true});try{el.select()}catch(e){}
-  const y=c.getBoundingClientRect().top+window.scrollY-(($(".cats")||{}).offsetHeight||0)-(($(".top")||{}).offsetHeight||0)-6;
-  window.scrollTo({top:y,behavior:"smooth"});
-}
-/* สินค้าตัวต่อไปที่ยังไม่นับ: ในหมวดเดิมก่อน แล้วไปอีกหมวด แล้ววนกลับมาตัวที่ข้ามไว้ */
-function goAfter(id){
-  const act=CATS.flatMap(c=>catItems(c.id)),at=act.findIndex(i=>i.id===id);
-  const next=act.slice(at+1).concat(act.slice(0,at)).find(i=>!isDone(i));
-  if(!next){document.activeElement&&document.activeElement.blur();toast("นับครบแล้ว กด “ส่งยอด” ได้เลย");return}
-  if(next.cat!==S.cat||S.q){if(next.cat!==S.cat)toast("ต่อหมวด "+CATS.find(c=>c.id===next.cat).name);S.cat=next.cat;S.q="";render()}
-  toCard(next.id,"wh");
-}
-function nextFrom(id,field){
-  const c=S.counts[id]||{},msgEl=cardEl(id).querySelector("[data-cmsg]");msgEl.textContent="";
-  const need=f=>{msgEl.textContent="ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0";toast("ใส่ตัวเลขก่อน ถ้าของหมดใส่ 0");toCard(id,f)};
-  if(field==="wh"){if(c.wh==null)return need("wh");return toCard(id,"front")}
-  if(c.wh==null)return need("wh");
-  if(c.front==null)return need("front");
-  goAfter(id);
-}
-/* แถบปุ่มลอยเหนือแป้นพิมพ์ (แป้นตัวเลข iPhone ไม่มีปุ่มถัดไป) */
+/* แป้นตัวเลขของหน้านับ (ค้างบนจอตลอด) */
+const wpad=document.createElement("div");wpad.className="wpad";wpad.id="wpad";wpad.hidden=true;
+wpad.innerHTML='<div class="in">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" data-key="'+n+'" style="grid-column:'+((n-1)%3+1)+";grid-row:"+(Math.floor((n-1)/3)+1)+'">'+n+"</button>").join("")+
+  '<button type="button" data-key="0" class="zero">0</button><button type="button" data-key="del" class="del" aria-label="ลบ">⌫ ลบ</button><button type="button" data-key="next" class="nx">ถัดไป<br>▶</button></div>';
+document.body.appendChild(wpad);
+function showPad(on){wpad.hidden=!on;document.body.classList.toggle("wpadon",on)}
+wpad.addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b)wPress(b.dataset.key)});
+document.addEventListener("keydown",e=>{                         // Mac / iPad ที่มีคีย์บอร์ด
+  if(wpad.hidden||e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches("input,textarea,select")))return;
+  const k=/^[0-9]$/.test(e.key)?e.key:e.key==="Backspace"?"del":e.key==="Enter"?"next":null;
+  if(!k)return;e.preventDefault();if(k==="next"&&e.repeat)return;wPress(k)});
+document.addEventListener("focusin",e=>{if(e.target.matches("[data-note]")&&S.w.v==="count")showPad(false)});   // พิมพ์หมายเหตุใช้แป้นตัวหนังสือของเครื่อง
+document.addEventListener("focusout",e=>{if(e.target.matches("[data-note]"))setTimeout(()=>{if(S.sess&&S.tab==="count"&&S.w.v==="count")showPad(true)},150)});
+
+/* แถบปุ่มลอยเหนือแป้นพิมพ์ สำหรับช่อง POS (แป้นตัวเลข iPhone ไม่มีปุ่มถัดไป) */
 const kbar=document.createElement("div");kbar.className="kbar";kbar.hidden=true;document.body.appendChild(kbar);
 let kin=null,khide=null;
-const isKb=el=>el&&el.matches&&el.matches('.step input,.mini input,[data-pos]');
+const isKb=el=>el&&el.matches&&el.matches('[data-pos]');
 function placeBar(){const vv=window.visualViewport;kbar.style.bottom=(vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0)+"px"}
 function drawBar(){
-  const card=kin.closest("[data-id]"),it=S.items.find(i=>i.id===card.dataset.id),f=kin.dataset.f,pos=kin.hasAttribute("data-pos");
-  const lab=pos?"POS":f==="wh"?"โกดัง ("+(it.per?it.pack:it.unit)+")":f==="front"?"หน้าร้าน ("+it.unit+")":f==="rc"?"รับเข้า ("+it.pack+")":f==="rb"?"รับเข้า ("+it.unit+")":"ร้านใช้ ("+it.unit+")";
-  const main=f==="wh"||f==="front";
-  kbar.innerHTML='<div class="what"><b>'+esc(it.name)+"</b>"+esc(lab)+"</div>"+(main?'<button data-kb="skip">ข้าม</button>':"")+'<button data-kb="done">ปิดแป้น</button>'+(main||pos?'<button class="go" data-kb="next">ถัดไป</button>':'<button class="go" data-kb="back">ตกลง</button>');
+  const it=itemById(kin.closest("[data-id]").dataset.id);
+  kbar.innerHTML='<div class="what"><b>'+esc(it.name)+'</b>POS</div><button data-kb="done">ปิดแป้น</button><button class="go" data-kb="next">ถัดไป</button>';
 }
-document.addEventListener("focusin",e=>{if(!isKb(e.target))return;clearTimeout(khide);kin=e.target;kbar.hidden=false;document.body.classList.add("typing");drawBar();placeBar();
-  const c=kin.closest(".card");if(c){document.querySelectorAll(".card.act").forEach(x=>x.classList.remove("act"));c.classList.add("act")}});
+document.addEventListener("focusin",e=>{if(!isKb(e.target))return;clearTimeout(khide);kin=e.target;kbar.hidden=false;document.body.classList.add("typing");drawBar();placeBar()});
 document.addEventListener("focusout",()=>{clearTimeout(khide);khide=setTimeout(()=>{if(!isKb(document.activeElement)){kbar.hidden=true;document.body.classList.remove("typing")}},120)});
 if(window.visualViewport){visualViewport.addEventListener("resize",placeBar);visualViewport.addEventListener("scroll",placeBar)}
 kbar.addEventListener("mousedown",e=>e.preventDefault());       // แตะแถบแล้วแป้นพิมพ์ไม่หุบ
 kbar.addEventListener("click",e=>{
   const b=e.target.closest("[data-kb]");if(!b||!kin)return;e.stopPropagation();
-  const a=b.dataset.kb,card=kin.closest("[data-id]"),id=card.dataset.id,f=kin.dataset.f;
-  if(a==="done")return kin.blur();
-  if(a==="back")return toCard(id,"wh");
-  if(a==="skip")return goAfter(id);
-  if(kin.hasAttribute("data-pos")){const all=[...document.querySelectorAll("[data-pos]")],n=all[all.indexOf(kin)+1];if(!n)return kin.blur();n.focus({preventScroll:true});n.select();n.closest(".srow").scrollIntoView({block:"start",behavior:"smooth"});return}
-  nextFrom(id,f);
+  if(b.dataset.kb==="done")return kin.blur();
+  const all=[...document.querySelectorAll("[data-pos]")],n=all[all.indexOf(kin)+1];if(!n)return kin.blur();
+  n.focus({preventScroll:true});n.select();n.closest(".srow").scrollIntoView({block:"start",behavior:"smooth"});
 });
-document.addEventListener("click",e=>{const t=e.target.closest("[data-next],[data-skip]");if(!t)return;
-  if(t.dataset.skip)return goAfter(t.dataset.skip);
-  const id=t.dataset.next,c=S.counts[id]||{};nextFrom(id,c.wh==null?"wh":"front")});
-document.addEventListener("keydown",e=>{                         // Mac / คีย์บอร์ดจริง: Enter = ถัดไป
-  if(e.key==="Enter"&&e.target.matches(".step input")){e.preventDefault();e.stopImmediatePropagation();nextFrom(e.target.closest("[data-id]").dataset.id,e.target.dataset.f)}},true);
 
 boot();
 })();
