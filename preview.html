@@ -993,7 +993,9 @@ function drawPages(title,subtitle,color,cols,rows,foot){
     const g=cv.getContext("2d");g.scale(k,k);g.fillStyle="#fff";g.fillRect(0,0,RW,RH);g.textBaseline="middle";
     const text=(t,x,y,w,size,weight,fill,align)=>{g.fillStyle=fill||"#111";let z=size;g.font=weight+" "+z+"px "+RFONT;
       while(z>12&&g.measureText(t).width>w){z--;g.font=weight+" "+z+"px "+RFONT}
-      g.textAlign=align||"left";g.fillText(t,align==="center"?x+w/2:x,y,w)};
+      // จัดกลางเอง: บางเบราว์เซอร์จัดกลางข้อความไทยบน canvas ผิด (เริ่มวาดจากกึ่งกลางแล้วล้นไปขวา)
+      const tw=g.measureText(t).width,fit=tw>w?w/tw:1,left=align==="center"?x+(w-tw*fit)/2:x;
+      g.textAlign="left";g.save();g.translate(left,y);g.scale(fit,1);g.fillText(t,0,0);g.restore()};
     text(title+(pages.length>1?" ("+(pn+1)+"/"+pages.length+")":""),M,40,W,32,"700");text(subtitle,M,80,W,22,"500","#444");
     g.fillStyle=color;g.fillRect(M,top,W,hh);
     cols.forEach((c,i)=>text(c.t,xs[i]+6,top+hh/2,xs[i+1]-xs[i]-12,20,"700","#fff",c.left||c.wrap?"left":"center"));
