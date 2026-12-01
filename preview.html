@@ -345,6 +345,15 @@ body.wpadon .homebtn{padding:6px 12px}
 @media (max-width:420px){.top:has(.homebtn:not([hidden])) .brand{visibility:hidden}}
 .guestbtn{border:2px dashed var(--muted)}.guestbtn[aria-pressed="true"]{background:var(--accent);color:var(--bg);border:2px solid var(--accent)}
 .inp.gname{font-size:22px;font-weight:700;text-align:center;border-width:2px}
+.report{position:fixed;inset:0;z-index:80;background:#6B7280;display:flex;flex-direction:column}
+.rtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--top);color:#fff}
+.rtop span{flex:1;text-align:center;font-size:13px;opacity:.85}
+.rtop button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.rtop button.go{background:#fff;color:#16202E}
+.rbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.rbody img{display:block;width:100%;max-width:700px;height:auto;margin:0 auto 10px;background:#fff;-webkit-touch-callout:default;user-select:auto}
+.rhint{color:#fff;font-size:13px;text-align:center;padding:4px 16px 24px}
+body.reporting{overflow:hidden}
 </style>
 </head>
 <body>
@@ -364,7 +373,7 @@ body.wpadon .homebtn{padding:6px 12px}
 "use strict";
 /* ===== ตั้งค่า ===== */
 const SUPA_URL="https://jjcpsanmkhgyeoxispio.supabase.co",SUPA_KEY="sb_publishable_Ug4gELdR-QrBfHDEbak7IQ_X7S1qAlW";
-const DEMO=true;   // หน้าตัวอย่าง: ไม่ต่อฐานข้อมูล
+const DEMO=true;   // preview: no database
 const CATS=[{id:"beer",name:"เบียร์ · น้ำ · โซดา"},{id:"liquor",name:"ไวน์ · เหล้า · โซจู"}];
 
 /* ===== เครื่องมือ ===== */
@@ -872,7 +881,7 @@ function vSum(){
   h+=S.prev?'<div class="muted" style="font-size:13px;margin:-4px 0 10px">สต็อกยกมาจากการนับวันที่ '+fmtDay(S.prev.day,{year:"2-digit"})+"</div>":'<div class="banner warn">ยังไม่มียอดสต็อกจากวันก่อน จึงยังคำนวณ +/- ไม่ได้ (วันแรก)</div>';
   h+='<div class="kpis"><div class="kpi"><b class="num">'+counted+"/"+rows.length+'</b><span>นับแล้ว</span></div><div class="kpi'+(bad?" bad":"")+'"><b class="num">'+bad+'</b><span>ไม่ตรง</span></div><div class="kpi good"><b class="num">'+ok+'</b><span>ตรง</span></div><div class="kpi"><b class="num">'+noPos+"</b><span>รอใส่ POS</span></div></div>";
   h+='<div class="chips">'+[["all","ทั้งหมด"],["bad","ไม่ตรง"],["nopos","รอ POS"],["notcounted","ยังไม่นับ"]].map(([k,l])=>'<button data-filter="'+k+'" aria-pressed="'+(S.filter===k)+'">'+l+"</button>").join("")+
-    '<button data-act="xlsx-day" style="margin-left:auto">ดาวน์โหลด Excel</button>'+"</div>";
+    '<button data-act="report-day" style="margin-left:auto;font-weight:700;border:2px solid var(--ink)">ตาราง / PDF</button>'+"</div>";
   const f={all:()=>true,bad:r=>r.k.diff!=null&&Math.abs(r.k.diff)>1e-9,nopos:r=>r.k.counted&&r.c.pos==null,notcounted:r=>!r.k.counted}[S.filter];
   let any=false;
   CATS.forEach(cat=>{const rs=rows.filter(r=>r.it.cat===cat.id&&f(r));if(!rs.length)return;any=true;
@@ -943,7 +952,7 @@ function vMonth(){
   const t=monthTotals(days),sh=t.items.filter(x=>x.short>0).sort((a,b)=>b.short-a.short),ov=t.items.filter(x=>x.over>0).sort((a,b)=>b.over-a.over);
   const sum=(l,f)=>l.reduce((a,x)=>a+x[f],0);
   h+='<div class="kpis"><div class="kpi"><b class="num">'+days.length+'</b><span>วันที่มีการนับ</span></div><div class="kpi'+(sh.length?" bad":"")+'"><b class="num">'+show(sum(sh,"short"))+'</b><span>ของขาดรวม (ชิ้น)</span></div><div class="kpi"><b class="num">'+show(sum(ov,"over"))+'</b><span>ของเกินรวม</span></div><div class="kpi"><b class="num">'+S.mdata.edits.length+"</b><span>การแก้ย้อนหลัง</span></div></div>";
-  h+='<button class="btn primary block" data-act="xlsx-month"'+(S.mbusy?" disabled":"")+">ดาวน์โหลด Excel ทั้งเดือน</button>";
+  h+='<button class="btn primary block" data-act="report-month">ตาราง / PDF ทั้งเดือน</button>';
   h+=editsBox(S.mdata.edits,true);
   const notes=days.slice().reverse().flatMap(d=>d.rows.filter(r=>r.c.note).map(r=>({d:d.day,name:r.it.name,note:r.c.note})));
   if(notes.length)h+='<div class="panel"><h3>หมายเหตุในเดือนนี้</h3>'+notes.map(n=>'<button class="mrow day" data-goday="'+n.d+'"><div class="nm">'+esc(n.name)+"<small>"+fmtDay(n.d)+'</small><div class="notetext">'+esc(n.note)+"</div></div></button>").join("")+"</div>";
@@ -956,47 +965,107 @@ function vMonth(){
   return h;
 }
 
-/* ===== Excel (หน้าตาตามใบเช็คสต็อกเดิม) ===== */
-let xlsxLib=null;
-function loadXlsx(){
-  if(window.ExcelJS)return Promise.resolve();
-  return xlsxLib||(xlsxLib=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=ok;sc.onerror=()=>{xlsxLib=null;sc.remove();no(errc("offline"))};document.head.appendChild(sc)}));
+/* ===== ตารางรายงาน: วาดเป็นรูป (แคปหน้าจอได้) และบันทึกเป็น PDF ===== */
+const RW=1000,RH=1414;   // สัดส่วนกระดาษ A4
+const RFONT='"IBM Plex Sans Thai","Thonburi",sans-serif';
+/* ตัดข้อความหลายบรรทัด (ภาษาไทยไม่มีเว้นวรรค ใช้ตัวแบ่งคำของเครื่อง) */
+function wrapText(g,t,w){
+  const seg=(x,by)=>window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter("th",{granularity:by}).segment(x),p=>p.segment):Array.from(x);
+  const out=[];String(t).split("\n").forEach(part=>{let line="";
+    seg(part,"word").forEach(word=>{
+      if(g.measureText(line+word).width<=w){line+=word;return}
+      if(line.trim()){out.push(line.trim());line=""}
+      if(g.measureText(word).width<=w){line=word.trim()?word:"";return}
+      seg(word,"grapheme").forEach(ch=>{if(line&&g.measureText(line+ch).width>w){out.push(line);line=""}line+=ch})});
+    if(line.trim())out.push(line.trim())});
+  return out;
 }
-function styleRow(row,fill,bold){row.eachCell({includeEmpty:true},c=>{c.border={top:{style:"thin"},left:{style:"thin"},bottom:{style:"thin"},right:{style:"thin"}};if(fill)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};if(bold)c.font={bold:true};c.alignment={vertical:"middle",horizontal:c.col===1?"left":"center"}})}
-function daySheet(wb,name,d){
-  const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  ws.columns=[34,9,11,9,10,9,9,9,9,40].map(width=>({width}));
-  ws.addRow(["STOCK เครื่องดื่ม วันที่ "+fmtDay(d.day,{weekday:"long",month:"long",year:"numeric"})+"    ชื่อผู้ตรวจเช็ค: "+((d.info&&d.info.checker)||"-")]);ws.mergeCells("A1:J1");styleRow(ws.getRow(1),"FF4472B0",true);
-  CATS.forEach(cat=>{
-    styleRow(ws.addRow(["รายการ ("+cat.name+")","รับเข้า","ยอดสต็อค","นับลัง","หน้าร้าน","รวม","ร้านใช้","POS","(+/-)","หมายเหตุ"]),cat.id==="beer"?"FF4FAEEA":"FFE8342A",true);
-    d.rows.filter(r=>r.it.cat===cat.id).forEach(({it,c,k})=>{
-      const v=x=>x==null?null:+x,diff=k.diff==null?null:(Math.abs(k.diff)<1e-9?0:-k.diff);
-      const row=ws.addRow([it.name+(it.per?" ("+it.per+" "+it.unit+"/"+it.pack+")":""),v(c.recv),k.stock,v(c.wh),v(c.front),k.total,k.used,v(c.pos),diff,[!k.counted?"ยังไม่นับ":diff<0?"ขาด":diff>0?"เกิน":"",c.note||""].filter(Boolean).join(" · ")]);
-      
-      styleRow(row);row.getCell(10).alignment={vertical:"middle",horizontal:"left",wrapText:true};if(diff){row.getCell(9).font={bold:true,color:{argb:diff<0?"FFC81E1E":"FFC2410C"}}}
-    });
+/* cols: [{t:หัวคอลัมน์,w:ความกว้าง,left,wrap}]  rows: [{cells:[], colors:{ช่อง:สี}, bg}]  คืนค่าเป็นรายการหน้า */
+function drawPages(title,subtitle,color,cols,rows,foot){
+  const M=20,W=RW-M*2,top=108,hh=52,base=36,LH=21,sum=cols.reduce((a,c)=>a+c.w,0),xs=[M];
+  cols.forEach(c=>xs.push(xs[xs.length-1]+c.w*W/sum));
+  const m=document.createElement("canvas").getContext("2d");m.font="500 17px "+RFONT;
+  rows.forEach(r=>{r.lines={};let n=1;cols.forEach((c,i)=>{if(c.wrap){r.lines[i]=wrapText(m,r.cells[i],xs[i+1]-xs[i]-14);n=Math.max(n,r.lines[i].length)}});r.h=Math.max(base,n*LH+10)});
+  const pages=[[]];let used=0;
+  rows.forEach(r=>{if(used+r.h>RH-top-hh-70&&pages[pages.length-1].length){pages.push([]);used=0}pages[pages.length-1].push(r);used+=r.h});
+  return pages.map((list,pn)=>{
+    const cv=document.createElement("canvas"),k=1.5;cv.width=RW*k;cv.height=RH*k;
+    const g=cv.getContext("2d");g.scale(k,k);g.fillStyle="#fff";g.fillRect(0,0,RW,RH);g.textBaseline="middle";
+    const text=(t,x,y,w,size,weight,fill,align)=>{g.fillStyle=fill||"#111";let z=size;g.font=weight+" "+z+"px "+RFONT;
+      while(z>12&&g.measureText(t).width>w){z--;g.font=weight+" "+z+"px "+RFONT}
+      g.textAlign=align||"left";g.fillText(t,align==="center"?x+w/2:x,y,w)};
+    text(title+(pages.length>1?" ("+(pn+1)+"/"+pages.length+")":""),M,40,W,32,"700");text(subtitle,M,80,W,22,"500","#444");
+    g.fillStyle=color;g.fillRect(M,top,W,hh);
+    cols.forEach((c,i)=>text(c.t,xs[i]+6,top+hh/2,xs[i+1]-xs[i]-12,20,"700","#fff",c.left||c.wrap?"left":"center"));
+    let y=top+hh;const lines=[y];
+    list.forEach((r,j)=>{if(r.bg||j%2){g.fillStyle=r.bg||"#F3F5F8";g.fillRect(M,y,W,r.h)}
+      r.cells.forEach((v,i)=>{const c=cols[i],w=xs[i+1]-xs[i]-14;
+        if(c.wrap)r.lines[i].forEach((t,n)=>text(t,xs[i]+7,y+r.h/2+1+(n-(r.lines[i].length-1)/2)*LH,w,17,"500","#111"));
+        else text(String(v),xs[i]+7,y+r.h/2+1,w,c.left?22:23,c.left||c.bold?"700":"500",(r.colors||{})[i],c.left?"left":"center")});
+      y+=r.h;lines.push(y)});
+    g.strokeStyle="#9AA3AF";g.lineWidth=1;g.beginPath();
+    lines.forEach(v=>{g.moveTo(M,v);g.lineTo(M+W,v)});xs.forEach(x=>{g.moveTo(x,top);g.lineTo(x,y)});g.stroke();
+    foot.forEach((t,i)=>text(t,M,y+24+i*26,W,19,"500","#333"));
+    return cv;
   });
-  ws.addRow(["(+/-): ติดลบ = ของขาด, บวก = ของเกิน"]);
 }
-async function saveFile(name,wb){
-  const blob=new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-  if(matchMedia("(pointer:coarse)").matches){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}}
-  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);
+const cell=v=>v==null?"–":show(+v);
+function dayPages(){
+  const data=rowData(),inf=S.info;
+  const cols=[{t:"รายการ",w:200,left:1},{t:"รับเข้า",w:64},{t:"สต็อก",w:66},{t:"โกดัง",w:62},{t:"หน้าร้าน",w:78},{t:"รวม",w:64},{t:"ร้านใช้",w:76,bold:1},{t:"POS",w:56},{t:"ขาด/เกิน",w:98,bold:1},{t:"หมายเหตุ",w:236,wrap:1}];
+  return CATS.flatMap(cat=>{const rs=data.filter(r=>r.it.cat===cat.id);
+    const rows=rs.map(({it,c,k})=>{const used=k.used,d=k.diff;
+      const res=!k.counted?"ยังไม่นับ":d==null?"–":Math.abs(d)<1e-9?"ตรง":d>0?"ขาด "+show(d):"เกิน "+show(-d);
+      const colors={},bad=d!=null&&d>1e-9,over=d!=null&&d<-1e-9;
+      if(used!=null&&used<0)colors[6]="#C81E1E";if(bad)colors[8]="#C81E1E";if(over)colors[8]="#C2410C";if(d!=null&&Math.abs(d)<1e-9)colors[8]="#167A3E";if(!k.counted)colors[8]="#8A94A3";
+      return{cells:[it.name,c.recv?show(+c.recv):"",cell(k.stock),cell(c.wh),cell(c.front),cell(k.total),cell(used),cell(c.pos),res,c.note||""],colors,bg:bad?"#FDE2E2":null}});
+    return drawPages("สต็อกบาร์ · "+cat.name,fmtDay(S.day,{weekday:"long",month:"long",year:"numeric"})+"   ผู้ตรวจ: "+((inf&&inf.checker)||"ยังไม่ได้ส่ง"),
+      cat.id==="beer"?"#1E4FA8":"#8E1D3B",cols,rows,["ตัวเลขเป็นขวด (ช่องโกดังเป็นลัง) · ร้านใช้ = สต็อก − รวม · สต็อกรวมรับเข้าแล้ว"])});
 }
-async function exportDay(){
-  await flush();await loadXlsx();const wb=new ExcelJS.Workbook();daySheet(wb,S.day,{day:S.day,rows:rowData(),info:S.info});await saveFile("สต็อกบาร์-"+S.day+".xlsx",wb);
+function monthPages(){
+  const days=monthDays(S.mdata,S.month),t=monthTotals(days);
+  const cols=[{t:"รายการ",w:240,left:1},{t:"ร้านใช้",w:95,bold:1},{t:"POS",w:85},{t:"ขาด",w:80,bold:1},{t:"เกิน",w:80},{t:"วันรอ POS",w:100},{t:"หมายเหตุ (วันที่)",w:320,wrap:1}];
+  const notesOf=id=>days.map(d=>{const r=d.rows.find(x=>x.it.id===id);return r&&r.c.note?fmtDay(d.day,{weekday:undefined})+": "+r.c.note:""}).filter(Boolean).join("\n");
+  return CATS.flatMap(cat=>{const l=t.items.filter(x=>x.it.cat===cat.id).sort((a,b)=>a.it.sort-b.it.sort);if(!l.length)return[];
+    const rows=l.map(x=>({cells:[x.it.name,show(x.used),show(x.pos),x.short?show(x.short):"",x.over?show(x.over):"",x.nopos||"",notesOf(x.it.id)],colors:{3:"#C81E1E",4:"#C2410C"},bg:x.short?"#FDE2E2":null}));
+    return drawPages("สรุปเดือน · "+cat.name,monthName(S.month)+"   นับ "+days.length+" วัน",cat.id==="beer"?"#1E4FA8":"#8E1D3B",cols,rows,["ตัวเลขเป็นขวด"])});
 }
-async function exportMonth(){
-  await loadXlsx();const days=monthDays(S.mdata,S.month),t=monthTotals(days),wb=new ExcelJS.Workbook();
-  const ws=wb.addWorksheet("สรุปเดือน");ws.columns=[32,10,10,10,10,12].map(width=>({width}));
-  ws.addRow(["สรุปสต็อกบาร์ "+monthName(S.month)]);ws.getRow(1).font={bold:true,size:14};
-  styleRow(ws.addRow(["สินค้า","ร้านใช้","POS","ขาด","เกิน","วันที่รอ POS"]),"FF4FAEEA",true);
-  t.items.forEach(x=>styleRow(ws.addRow([x.it.name,x.used,x.pos,x.short,x.over,x.nopos])));
-  days.forEach(d=>daySheet(wb,d.day,d));
-  if(S.mdata.edits.length){const e=wb.addWorksheet("ประวัติการแก้");e.columns=[12,30,12,10,10,14,20].map(width=>({width}));
-    styleRow(e.addRow(["ยอดวันที่","สินค้า","ช่อง","จาก","เป็น","แก้โดย","เวลาที่แก้"]),"FF4FAEEA",true);
-    S.mdata.edits.forEach(x=>styleRow(e.addRow([x.day,x.item_name,FIELD[x.field],x.old_val==null?null:+x.old_val,x.new_val==null?null:+x.new_val,x.who,new Date(x.at).toLocaleString("th-TH")])))}
-  await saveFile("สต็อกบาร์-"+S.month+".xlsx",wb);
+/* สร้างไฟล์ PDF จากรูปแต่ละหน้า (ไม่ต้องโหลดไลบรารีเพิ่ม) */
+function makePdf(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body,bin)=>{offs[n]=len;put(n+" 0 obj\n"+body);if(bin){put("\nstream\n");put(bin);put("\nendstream")}put("\nendobj\n")};
+  const count=2+pages.length*3;
+  put("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] /Count "+pages.length+" >>");
+  pages.forEach((cv,i)=>{const n=3+i*3,jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),ch=>ch.charCodeAt(0)),draw="q 595 0 0 842 0 0 cm /Im0 Do Q";
+    obj(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+(n+2)+" 0 R >> >> /Contents "+(n+1)+" 0 R >>");
+    obj(n+1,"<< /Length "+draw.length+" >>",enc.encode(draw));
+    obj(n+2,"<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>",jpg)});
+  const xref=len;put("xref\n0 "+(count+1)+"\n0000000000 65535 f \n");
+  for(let n=1;n<=count;n++)put(String(offs[n]).padStart(10,"0")+" 00000 n \n");
+  put("trailer\n<< /Size "+(count+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+function saveFile(name,blob){   // ต้องเรียกในจังหวะที่แตะปุ่ม iPhone จึงจะเปิดหน้าแชร์ได้
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare){const f=new File([blob],name,{type:blob.type});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=="AbortError")download(name,blob)});return}}
+  download(name,blob);
+}
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
+async function openReport(kind){
+  await flush();
+  try{await Promise.all(["500","700"].map(w=>document.fonts.load(w+' 24px "IBM Plex Sans Thai"',"ก1")))}catch(e){}
+  const pages=kind==="day"?dayPages():monthPages();if(!pages.length)return toast("ยังไม่มีข้อมูล");
+  const name="สต็อกบาร์-"+(kind==="day"?S.day:S.month)+".pdf";
+  const el=document.createElement("div");el.className="report";el.id="report";
+  el.innerHTML='<div class="rtop"><button data-r="close">✕ ปิด</button><span>แคปหน้าจอได้เลย</span><button class="go" data-r="pdf">บันทึก PDF</button></div><div class="rbody">'+
+    pages.map((cv,i)=>'<img alt="ตารางหน้า '+(i+1)+'" src="'+cv.toDataURL("image/png")+'">').join("")+'<div class="rhint">เลื่อนลงเพื่อดูหน้าถัดไป · บน iPhone กดค้างที่รูปเพื่อบันทึกลงอัลบั้ม</div></div>';
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;e.stopPropagation();
+    if(b.dataset.r==="close"){el.remove();document.body.classList.remove("reporting");return}
+    try{saveFile(name,makePdf(pages))}catch(er){toast(msg(er))}});
+  document.body.appendChild(el);document.body.classList.add("reporting");
 }
 
 /* รายการสินค้า */
@@ -1070,8 +1139,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.witem){const it=itemById(t.dataset.witem);S.w.fix=false;return wGo(S.w.from==="review"&&filled(it)?"review":"count",it.id)}
   if(t.dataset.wfld){wMsg("");return wSelect(t.dataset.wfld)}
   if(t.dataset.filter){S.filter=t.dataset.filter;return render()}
-  if(t.dataset.act==="xlsx-day"){t.disabled=true;try{await exportDay()}catch(er){toast(msg(er))}t.disabled=false;return}
-  if(t.dataset.act==="xlsx-month"){S.mbusy=true;t.disabled=true;try{await exportMonth()}catch(er){toast(msg(er))}S.mbusy=false;t.disabled=false;return}
+  if(t.dataset.act==="report-day"||t.dataset.act==="report-month"){t.disabled=true;try{await openReport(t.dataset.act.slice(7))}catch(er){toast(msg(er))}t.disabled=false;return}
   if(t.dataset.mshift){S.month=shiftMonth(S.month,+t.dataset.mshift);return loadMonth()}
   if(t.dataset.goday){S.day=t.dataset.goday;S.tab="sum";S.filter="all";window.scrollTo(0,0);return load()}
   /* รายการสินค้า */
