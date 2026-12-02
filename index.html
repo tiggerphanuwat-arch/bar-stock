@@ -893,7 +893,16 @@ function pkPanel(){
     '<div class="banner good" style="margin:0">เปิดใช้แล้ว ครั้งหน้ากด “เข้าด้วย Face ID / สแกนนิ้ว”</div>'+(id!=="exists"?'<button class="btn sm" data-pk="off">'+(S.pkSure?"กดอีกครั้งเพื่อยืนยันการลบ":"ลบการสแกนนี้")+'</button><div class="muted" style="font-size:12px">ถ้าใช้การสแกนเดียวกันนี้กับแอพรายรับรายจ่าย ลบแล้วจะใช้กับแอพนั้นไม่ได้ด้วย</div>':""))+"</div>";
 }
 
-/* หน้าสรุปเจ้าของ */
+/* ลำดับในหน้าสรุปของเจ้าของ = เรียงตามหน้าจอ POS (หน้านับของพนักงานไม่เปลี่ยน) · จับคู่ด้วยชื่อสินค้า ของที่ไม่อยู่ในรายการจะไปอยู่ท้ายสุด */
+const POSG=[
+ {cls:"beer",name:"ส่วนประกอบ (แท็บแรกใน POS)",names:["Ballantine 10","Ballantine Finest","LM เขียว","LM แดง","คาราบาว.ตะวันแดง","ช้าง 25 ปี","ช้าง","ลีโอ","สิงห์ทอง","เมอริเดียน แบน","เมอริเดียน กลม","โซดา"]},
+ {cls:"liquor",name:"สต็อกสินค้า (แท็บที่สองใน POS)",names:["285 กลม","285 สีทอง 1 ลิตร","Black label","Erdinger ดำ","Erdinger ขาว","Grande","Hoe ออริ ใหญ่","Hoe ออริ เล็ก","Hoe โรเซ่ เล็ก","Hoe โรเซ่ ใหญ่","Montes","Paulaner ดำ","Paulaner ขาว","Red label","Robert","Robert gold","เลม่อนโซดา","พิงค์เลม่อนโซดา","สปาย classic","สปาย red","สปาย ม่วง","Koonunga hill","น้ำส้ม เล็ก","น้ำเขียว เล็ก","น้ำเปล่า เล็ก","น้ำเปล่า ใหญ่","น้ำแดง เล็ก","ผ้าเย็น ใหญ่","รีเจนซี่ กลม","รีเจนซี่ แบน","สิงห์","สแปช","สไปร์ท เล็ก","หงส์ทอง กลม","หงส์ทอง แบน","Grand reserva","แสงโสม กลม","แสงโสม แบน","โค้ก Zero","โค้ก เล็ก","โค้ก ใหญ่","โซจู พีช","โซจู ยาคูลท์","โซจู สตรอเบอรี่","โซจู องุ่นม่วง","โซจู องุ่นเขียว","โซจู แอปเปิ้ล","ไฮเนเก้น"]}];
+function posGroups(rows){
+  const used=new Set(),g=POSG.map(x=>({cls:x.cls,name:x.name,rows:x.names.map(n=>rows.find(r=>r.it.name===n&&!used.has(r))).filter(r=>r&&used.add(r))}));
+  const rest=rows.filter(r=>!used.has(r));
+  if(rest.length)g.push({cls:"",name:"อื่น ๆ (ไม่อยู่ในลำดับ POS)",rows:rest.sort((a,b)=>a.it.cat===b.it.cat?a.it.sort-b.it.sort:a.it.cat<b.it.cat?-1:1)});
+  return g;
+}
 function rowData(){
   const pc=S.prev?S.prev.counts:null;
   return S.items.filter(i=>i.active!==false).map(it=>{const c=S.counts[it.id]||{};
@@ -922,8 +931,8 @@ function vSum(){
     '<button data-act="report-day" style="margin-left:auto;font-weight:700;border:2px solid var(--ink)">ตาราง / PDF</button>'+"</div>";
   const f={all:()=>true,bad:r=>r.k.diff!=null&&Math.abs(r.k.diff)>1e-9,nopos:r=>r.k.counted&&r.c.pos==null,notcounted:r=>!r.k.counted}[S.filter];
   let any=false;
-  CATS.forEach(cat=>{const rs=rows.filter(r=>r.it.cat===cat.id&&f(r));if(!rs.length)return;any=true;
-    h+='<div class="sechead '+cat.id+'">'+cat.name+'</div><div class="list">'+rs.map(sRow).join("")+"</div>"});
+  posGroups(rows).forEach(g=>{const rs=g.rows.filter(f);if(!rs.length)return;any=true;
+    h+='<div class="sechead '+g.cls+'"'+(g.cls?"":' style="background:var(--muted)"')+">"+g.name+'</div><div class="list">'+rs.map(sRow).join("")+"</div>"});
   if(!any)h+='<div class="empty">ไม่มีรายการในตัวกรองนี้</div>';
   return h;
 }
